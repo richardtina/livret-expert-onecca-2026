@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ONECCA - Tableau de l'Ordre 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+/* ===== DESIGN TOKENS ===== */
+:root, [data-theme="light"] {
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --green-900: #1B4332;
+  --green-800: #234E3E;
+  --green-700: #2D6A4F;
+  --green-600: #40916C;
+  --green-500: #52B788;
+  --green-100: #D8F3DC;
+  --green-50: #F0FFF4;
+  --gold: #C9A227;
+  --gold-light: #E8D48B;
+  --gold-dark: #A68417;
+  --color-bg: #FFFFFF;
+  --color-surface: #F8F9FA;
+  --color-surface-2: #FFFFFF;
+  --color-border: #E2E8F0;
+  --color-border-light: #F1F5F9;
+  --color-text: #1A202C;
+  --color-text-muted: #64748B;
+  --color-text-faint: #94A3B8;
+  --color-primary: var(--green-900);
+  --color-accent: var(--gold);
+  --color-card-bg: #FFFFFF;
+  --color-card-hover: #FAFBFC;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.07);
+  --shadow-lg: 0 12px 32px rgba(0,0,0,0.1);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --transition: 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.8125rem);
+  --text-sm: clamp(0.8125rem, 0.78rem + 0.15vw, 0.875rem);
+  --text-base: clamp(0.875rem, 0.85rem + 0.15vw, 1rem);
+  --text-lg: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --text-xl: clamp(1.25rem, 1.1rem + 0.75vw, 1.75rem);
+  --text-2xl: clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem);
+}
+
+[data-theme="dark"] {
+  --color-bg: #0F1A14;
+  --color-surface: #162118;
+  --color-surface-2: #1A2B1F;
+  --color-border: #2A3C30;
+  --color-border-light: #1E2E23;
+  --color-text: #E2E8F0;
+  --color-text-muted: #94A3B8;
+  --color-text-faint: #64748B;
+  --color-card-bg: #1A2B1F;
+  --color-card-hover: #213528;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.2);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.3);
+  --shadow-lg: 0 12px 32px rgba(0,0,0,0.4);
+  --green-50: #0F1A14;
+  --green-100: #162118;
+}
+
+/* ===== BASE RESET ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; scroll-padding-top: 80px; }
+body {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  color: var(--color-text);
+  background: var(--color-bg);
+  line-height: 1.6;
+  min-height: 100dvh;
+}
+button { cursor: pointer; font: inherit; border: none; background: none; color: inherit; }
+input, select { font: inherit; color: inherit; }
+a { color: inherit; text-decoration: none; }
+
+/* ===== HEADER ===== */
+.header {
+  background: var(--green-900);
+  color: #fff;
+  padding: 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+}
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.header-logo svg { flex-shrink: 0; }
+.header-text h1 {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.header-text .subtitle {
+  font-size: var(--text-xs);
+  opacity: 0.75;
+  font-weight: 400;
+  margin-top: 2px;
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--transition);
+  color: #fff;
+}
+.btn-icon:hover { background: rgba(255,255,255,0.15); }
+
+/* ===== STATS DASHBOARD ===== */
+.stats-section {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  padding: 24px 0;
+}
+.stats-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.stats-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  user-select: none;
+}
+.stats-toggle h2 {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.stats-toggle .chevron {
+  transition: transform var(--transition);
+  color: var(--color-text-muted);
+}
+.stats-toggle.open .chevron { transform: rotate(180deg); }
+.stats-body {
+  display: none;
+  margin-top: 20px;
+}
+.stats-body.open { display: block; }
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  text-align: center;
+}
+.stat-card .stat-number {
+  font-size: var(--text-xl);
+  font-weight: 800;
+  color: var(--green-900);
+  line-height: 1.2;
+}
+[data-theme="dark"] .stat-card .stat-number { color: var(--green-500); }
+.stat-card .stat-label {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  margin-top: 4px;
+  font-weight: 500;
+}
+.stat-card.accent .stat-number { color: var(--gold); }
+[data-theme="dark"] .stat-card.accent .stat-number { color: var(--gold-light); }
+.charts-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.chart-box {
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+}
+.chart-box h3 {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  margin-bottom: 12px;
+  color: var(--color-text);
+}
+.chart-box canvas { max-height: 220px; }
+
+/* ===== TOOLBAR ===== */
+.toolbar {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  padding: 16px 0;
+  position: sticky;
+  top: 62px;
+  z-index: 90;
+}
+.toolbar-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--radius-lg);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: all var(--transition);
+  color: var(--color-text-muted);
+  background: transparent;
+}
+.tab-btn:hover { background: var(--color-border-light); color: var(--color-text); }
+.tab-btn.active {
+  background: var(--green-900);
+  color: #fff;
+}
+[data-theme="dark"] .tab-btn.active { background: var(--green-600); }
+.tab-badge {
+  background: rgba(255,255,255,0.25);
+  padding: 1px 7px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.tab-btn:not(.active) .tab-badge {
+  background: var(--color-border);
+  color: var(--color-text-muted);
+}
+
+/* Filters row */
+.filters-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.search-box {
+  flex: 1;
+  min-width: 220px;
+  position: relative;
+}
+.search-box svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-faint);
+  pointer-events: none;
+}
+.search-box input {
+  width: 100%;
+  padding: 9px 12px 9px 38px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-card-bg);
+  font-size: var(--text-sm);
+  transition: border-color var(--transition), box-shadow var(--transition);
+  outline: none;
+}
+.search-box input:focus {
+  border-color: var(--green-600);
+  box-shadow: 0 0 0 3px rgba(27,67,50,0.1);
+}
+[data-theme="dark"] .search-box input:focus { box-shadow: 0 0 0 3px rgba(82,183,136,0.15); }
+.city-select {
+  padding: 9px 32px 9px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-card-bg);
+  font-size: var(--text-sm);
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  cursor: pointer;
+  min-width: 140px;
+  outline: none;
+}
+.city-select:focus { border-color: var(--green-600); }
+.btn-export {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  background: var(--gold);
+  color: #fff;
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition: background var(--transition);
+  white-space: nowrap;
+}
+.btn-export:hover { background: var(--gold-dark); }
+
+/* Alphabet bar */
+.alpha-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.alpha-btn {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 700;
+  transition: all var(--transition);
+  color: var(--color-text-muted);
+}
+.alpha-btn:hover { background: var(--color-border-light); color: var(--color-text); }
+.alpha-btn.active {
+  background: var(--green-900);
+  color: #fff;
+}
+[data-theme="dark"] .alpha-btn.active { background: var(--green-600); }
+.alpha-btn.disabled { opacity: 0.3; pointer-events: none; }
+
+/* ===== RESULTS INFO ===== */
+.results-bar {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 16px 24px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.results-count {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+.results-count strong { color: var(--color-text); }
+
+/* ===== CARD GRID ===== */
+.main-content {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 8px 24px 48px;
+}
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 14px;
+}
+.card {
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  transition: box-shadow var(--transition), transform var(--transition), border-color var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--green-900), var(--gold));
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+.card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+  border-color: var(--green-600);
+}
+.card:hover::before { opacity: 1; }
+.card-num {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-text-faint);
+  background: var(--color-surface);
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+.card-name {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--green-900);
+  margin-bottom: 4px;
+  padding-right: 50px;
+  line-height: 1.3;
+}
+[data-theme="dark"] .card-name { color: var(--green-500); }
+.card-inscription {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.card-inscription .badge-insc {
+  background: var(--green-50);
+  border: 1px solid var(--green-100);
+  color: var(--green-900);
+  padding: 1px 8px;
+  border-radius: 99px;
+  font-weight: 600;
+  font-size: 11px;
+}
+[data-theme="dark"] .card-inscription .badge-insc {
+  background: rgba(82,183,136,0.1);
+  border-color: rgba(82,183,136,0.2);
+  color: var(--green-500);
+}
+.card-details {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.card-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  line-height: 1.45;
+}
+.card-row svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--color-text-faint);
+}
+.card-row a {
+  color: var(--green-700);
+  transition: color var(--transition);
+}
+.card-row a:hover { color: var(--gold); text-decoration: underline; }
+[data-theme="dark"] .card-row a { color: var(--green-500); }
+.city-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--gold);
+  color: #fff;
+  padding: 2px 10px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+  margin-top: 8px;
+  letter-spacing: 0.02em;
+}
+
+/* ===== PAGINATION ===== */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+.page-btn {
+  min-width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition: all var(--transition);
+  color: var(--color-text-muted);
+  padding: 0 8px;
+}
+.page-btn:hover { background: var(--color-border-light); color: var(--color-text); }
+.page-btn.active {
+  background: var(--green-900);
+  color: #fff;
+}
+[data-theme="dark"] .page-btn.active { background: var(--green-600); }
+.page-btn:disabled { opacity: 0.4; pointer-events: none; }
+.page-ellipsis {
+  color: var(--color-text-faint);
+  padding: 0 4px;
+  font-weight: 600;
+}
+
+/* ===== EMPTY STATE ===== */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--color-text-muted);
+}
+.empty-state svg { margin: 0 auto 16px; color: var(--color-text-faint); }
+.empty-state h3 { font-size: var(--text-lg); margin-bottom: 6px; color: var(--color-text); }
+.empty-state p { font-size: var(--text-sm); }
+
+/* ===== FOOTER ===== */
+.footer {
+  background: var(--green-900);
+  color: rgba(255,255,255,0.7);
+  text-align: center;
+  padding: 24px;
+  font-size: var(--text-xs);
+  margin-top: auto;
+}
+.footer strong { color: var(--gold); }
+
+/* ===== BACK TO TOP ===== */
+.back-to-top {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 44px;
+  height: 44px;
+  background: var(--green-900);
+  color: #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  pointer-events: none;
+  transition: all var(--transition);
+  z-index: 50;
+}
+.back-to-top.visible { opacity: 1; pointer-events: auto; }
+.back-to-top:hover { background: var(--green-700); transform: translateY(-2px); }
+
+/* ===== PRINT ===== */
+@media print {
+  .header, .toolbar, .stats-section, .pagination, .footer, .back-to-top, .btn-export, .btn-icon { display: none !important; }
+  .main-content { padding: 0; }
+  .card-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .card { break-inside: avoid; box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; }
+  .card::before { display: none; }
+  .results-bar { padding: 8px 0; }
+  body { background: #fff; color: #000; }
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .header-top { padding: 10px 16px; }
+  .header-text h1 { font-size: 11px; }
+  .header-text .subtitle { display: none; }
+  .toolbar { top: 54px; }
+  .toolbar-inner { padding: 0 16px; }
+  .tabs { gap: 3px; }
+  .tab-btn { padding: 6px 12px; font-size: 12px; }
+  .filters-row { flex-direction: column; }
+  .search-box { min-width: 100%; }
+  .city-select { width: 100%; }
+  .alpha-btn { width: 26px; height: 26px; font-size: 11px; }
+  .main-content { padding: 8px 16px 40px; }
+  .card-grid { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .charts-row { grid-template-columns: 1fr; }
+  .results-bar { padding: 12px 16px 4px; }
+  .stats-container { padding: 0 16px; }
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.card-grid .card {
+  animation: fadeInUp 0.3s ease both;
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-top">
+    <div class="header-brand">
+      <div class="header-logo">
+        <svg width="44" height="44" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo ONECCA">
+          <!-- Shield -->
+          <path d="M50 8 L88 25 L88 55 Q88 80 50 95 Q12 80 12 55 L12 25 Z" fill="#1B4332" stroke="#C9A227" stroke-width="2.5"/>
+          <!-- Scales of justice -->
+          <line x1="50" y1="28" x2="50" y2="72" stroke="#C9A227" stroke-width="2.5"/>
+          <line x1="30" y1="38" x2="70" y2="38" stroke="#C9A227" stroke-width="2"/>
+          <!-- Left pan -->
+          <path d="M26 38 L22 52 Q26 56 34 56 Q38 52 34 52 L30 38" fill="none" stroke="#C9A227" stroke-width="1.5"/>
+          <path d="M22 52 Q26 57 34 52" fill="none" stroke="#C9A227" stroke-width="1.5"/>
+          <!-- Right pan -->
+          <path d="M66 38 L62 52 Q66 56 74 56 Q78 52 74 52 L70 38" fill="none" stroke="#C9A227" stroke-width="1.5"/>
+          <path d="M62 52 Q66 57 74 52" fill="none" stroke="#C9A227" stroke-width="1.5"/>
+          <!-- Book base -->
+          <rect x="40" y="65" width="20" height="4" rx="1" fill="#C9A227"/>
+          <path d="M38 69 L50 63 L62 69" fill="none" stroke="#C9A227" stroke-width="1.5"/>
+          <!-- Small circle top -->
+          <circle cx="50" cy="28" r="3.5" fill="#C9A227"/>
+          <!-- ONECCA text -->
+          <text x="50" y="84" text-anchor="middle" fill="#C9A227" font-family="Inter, sans-serif" font-size="8" font-weight="800" letter-spacing="2">ONECCA</text>
+        </svg>
+      </div>
+      <div class="header-text">
+        <h1>Tableau de l'Ordre National des Experts-Comptables du Cameroun — 2026</h1>
+        <div class="subtitle">Annuaire officiel des membres inscrits au tableau de l'Ordre</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-icon" data-theme-toggle aria-label="Basculer en mode sombre">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- STATS DASHBOARD -->
+<section class="stats-section">
+  <div class="stats-container">
+    <div class="stats-toggle" id="statsToggle">
+      <h2>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg>
+        Statistiques
+      </h2>
+      <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+    <div class="stats-body" id="statsBody">
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="charts-row">
+        <div class="chart-box">
+          <h3>Répartition par section</h3>
+          <canvas id="chartSection"></canvas>
+        </div>
+        <div class="chart-box">
+          <h3>Répartition par ville</h3>
+          <canvas id="chartCity"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <div class="toolbar-inner">
+    <div class="tabs" id="tabs"></div>
+    <div class="filters-row">
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="text" id="searchInput" placeholder="Rechercher par nom, email, téléphone, adresse…" autocomplete="off">
+      </div>
+      <select class="city-select" id="cityFilter">
+        <option value="">Toutes les villes</option>
+        <option value="Douala">Douala</option>
+        <option value="Yaoundé">Yaoundé</option>
+        <option value="Buéa">Buéa</option>
+        <option value="Limbé">Limbé</option>
+        <option value="Bamenda">Bamenda</option>
+        <option value="Bafoussam">Bafoussam</option>
+        <option value="Maroua">Maroua</option>
+        <option value="Bangangté">Bangangté</option>
+        <option value="Autre">Autre</option>
+      </select>
+      <button class="btn-export" onclick="window.print()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Imprimer
+      </button>
+    </div>
+    <div class="alpha-bar" id="alphaBar"></div>
+  </div>
+</div>
+
+<!-- RESULTS BAR -->
+<div class="results-bar">
+  <span class="results-count" id="resultsCount"></span>
+</div>
+
+<!-- MAIN CONTENT -->
+<main class="main-content">
+  <div class="card-grid" id="cardGrid"></div>
+  <div class="pagination" id="pagination"></div>
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <strong>ONECCA</strong> — Ordre National des Experts-Comptables du Cameroun &middot; Tableau 2026<br>
+  &copy; 2026 Tous droits réservés
+</footer>
+
+<!-- BACK TO TOP -->
+<button class="back-to-top" id="backToTop" aria-label="Retour en haut">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 15l-6-6-6 6"/></svg>
+</button>
+
+<script id="oneccaData" type="application/json">{"liberaux":[{"num":1,"nom":"ABEGE Patrick AGI","inscription_num":"182 ECP","inscription_date":"31/07/2013","bp":"BP: 745 Bda","tel1":"679 62 69 13","tel2":"652 91 13 07","email":"abegepat20@yahoo.com","adresse":"Opposite Main Market commercial avenue Bamenda","ville":"Bamenda"},{"num":2,"nom":"ACHU PATRICE MBUH","inscription_num":"305 ECP","inscription_date":"17/04/2024","bp":"BP: 952 Dla","tel1":"677 66 63 32","tel2":"","email":"patriceachu@gmail.com","adresse":"301, Résidence le FIGARO derrière Tradex Bonamoussadi-Douala","ville":"Douala"},{"num":3,"nom":"ABUNAW Lawrence","inscription_num":"135 ECP","inscription_date":"21/12/2009","bp":"BP: 4649 Dla","tel1":"233 43 24 43 233 43 24 45","tel2":"233 42 86 09","email":"lawrence.abunaw@gmail.com","adresse":"407 Avenue Générale de Gaulle Bonanjo - Douala","ville":"Douala"},{"num":4,"nom":"ACHA Paul NZOGOA","inscription_num":"028 ECP","inscription_date":"24/06/1993","bp":"BP: 359 Lbé","tel1":"677 73 38 47","tel2":"","email":"pacha1919@yahoo.com","adresse":"Entreprise House, Sokolo, Limbé","ville":"Limbé"},{"num":5,"nom":"AGUME Eugene","inscription_num":"235 ECP","inscription_date":"16/06/2017","bp":"BP: 2513 Ydé","tel1":"652 62 51 96","tel2":"","email":"agumemambo@yahoo.com","adresse":"Nlongkak derrière OAPI, Rue CEPER (1036), Yaoundé","ville":"Yaoundé"},{"num":6,"nom":"ALHADJ MOUHAMMADOU Liman","inscription_num":"327 ECP","inscription_date":"02/06/2025","bp":"BP : 12372 Ydé","tel1":"677 34 49 38","tel2":"","email":"almoli2001@yahoo.fr","adresse":"Yaoundé, Quartier Mimboman MAETUR, Cameroun","ville":"Yaoundé"},{"num":7,"nom":"AMBASSA Léonard","inscription_num":"120 ECP","inscription_date":"04/09/2008","bp":"BP: 185 Ydé","tel1":"222 22 17 14","tel2":"222 23 30 08","email":"ambassacig@yahoo.fr","adresse":"Imm. de la Procure au-dessus de la Librairie St Paul Yaoundé","ville":"Yaoundé"},{"num":8,"nom":"ANGUILE NTOKE Gaston Roger","inscription_num":"251 ECP","inscription_date":"14/06/2018","bp":"BP: 12643 Ydé","tel1":"677 11 69 42","tel2":"","email":"g.anguilentoke@caudexco.com","adresse":"Mvog Ebanga, Yaoundé","ville":"Yaoundé"},{"num":9,"nom":"ARONG ASHU MANYOR","inscription_num":"318 ECP","inscription_date":"14/05/2025","bp":"","tel1":"677 67 94 18","tel2":"","email":"arongashumanyor@gmail.com","adresse":"Ecole Papyrus, Logpom-Douala, Cameroun","ville":"Douala"},{"num":10,"nom":"ASAH NFORBA Francis","inscription_num":"138 ECP","inscription_date":"07/09/2008","bp":"BP: 4743 Dla","tel1":"243 11 60 88 233 43 18 25","tel2":"677 66 74 62 243 11 60 80","email":"asah_francis@yahoo.com","adresse":"Rue batibois Bonapriso, derrière Hôtel la Falaise, Douala","ville":"Douala"},{"num":11,"nom":"ATANGANA ASSOUGUENA Corine","inscription_num":"226 ECP","inscription_date":"14/10/2016","bp":"BP: 4649 Dla","tel1":"677 11 12 32","tel2":"233 42 86 09","email":"corineatangana1972@yahoo.fr","adresse":"407 Avenue de Gaulle Bonanjo- Douala","ville":"Douala"},{"num":12,"nom":"ATANGANA Jacques Patrice","inscription_num":"072 ECP","inscription_date":"18/04/2002","bp":"BP: 6137 Ydé","tel1":"222 20 69 80","tel2":"222 20 69 83","email":"jacquespatriceatangana@yahoo.fr","adresse":"Bastos après la SNV - Yaoundé","ville":"Yaoundé"},{"num":13,"nom":"AWUNGJIA Christopher NKEMGU","inscription_num":"187 ECP","inscription_date":"28/11/2013","bp":"BP: 189 Buéa","tel1":"676 54 87 77 696 85 90 24","tel2":"233 43 25 33","email":"cawungjia@acn-pkf.com","adresse":"Face El palacio Hôtel, Molyko-Buéa","ville":"Buéa"},{"num":14,"nom":"AYUK AYUKNSOCK","inscription_num":"232 ECP","inscription_date":"14/12/2016","bp":"BP: 12284 Ydé","tel1":"670 65 51 13","tel2":"222 31 36 67","email":"ayukayuk@yahoo.co.uk","adresse":"6 Rue des ACACIA, Biyemassi- Yaoundé","ville":"Yaoundé"},{"num":15,"nom":"BABAGNACK Paul","inscription_num":"217 ECP","inscription_date":"19/11/2015","bp":"BP: 4641 Dla","tel1":"699 71 19 01","tel2":"","email":"embalfils@yahoo.fr","adresse":"Face recette municipale Bonanjo, Douala","ville":"Douala"},{"num":16,"nom":"BAKAI Joseph","inscription_num":"132 ECP","inscription_date":"19/01/2009","bp":"BP: 6853 Dla","tel1":"699 95 84 12","tel2":"","email":"jsmbakai@gmail.com","adresse":"Imm. ISP, 1er étage Ngodi-Akwa Douala","ville":"Douala"},{"num":17,"nom":"BARARUNYERETSE Valérie","inscription_num":"300 ECP","inscription_date":"22/11/2023","bp":"BP: 3791 Dla","tel1":"691 96 22 07","tel2":"","email":"bararun@yahoo.fr","adresse":"1er, 2è et 3è étage, Imm. ancien Amacam, Akwa-Douala","ville":"Douala"},{"num":18,"nom":"BAYEP Stevens","inscription_num":"324 ECP","inscription_date":"14/05/2025","bp":"","tel1":"658 45 55 21","tel2":"","email":"stevensbayep@yahoo.fr","adresse":"Douala, Cameroun","ville":"Douala"},{"num":19,"nom":"BEKOLO EBANDA Emile","inscription_num":"042 ECP","inscription_date":"21/02/1997","bp":"BP: 5669 Dla","tel1":"233 43 99 39","tel2":"233 43 78 94","email":"bekolopartners_bp@yahoo.fr","adresse":"60, Rue de la MOTTE-PIQUET, Imm. CFC 3è étage Bonanjo – Douala","ville":"Douala"},{"num":20,"nom":"BELA BELINGA Isaac Joël","inscription_num":"198 ECP","inscription_date":"15/04/2014","bp":"BP: 16258 Ydé","tel1":"697 54 60 99","tel2":"222 23 13 90","email":"isaacjoel2001@yahoo.fr","adresse":"Imm. CCA BANK face Pharmacie du Soleil, Yaoundé","ville":"Yaoundé"},{"num":21,"nom":"BELIBI Lucas","inscription_num":"160 ECP","inscription_date":"06/12/2012","bp":"BP: 1487 Ydé","tel1":"677 78 98 36","tel2":"222 22 18 42","email":"belibilucas@yahoo.fr","adresse":"A côté de la Texaco Mvog Ada face Collège Montesquieux, Yaoundé","ville":"Yaoundé"},{"num":22,"nom":"BELL BELL Jean Marc","inscription_num":"027 ECP","inscription_date":"24/06/1993","bp":"BP: 2592 Dla BP: 15950 Ydé","tel1":"694 22 44 29","tel2":"651 54 77 70","email":"belljm48@yahoo.fr","adresse":"2è étage - Imm. ABANNE, Bonanjo - Douala","ville":"Douala"},{"num":23,"nom":"BIHINA Joseph Marie","inscription_num":"208 ECP","inscription_date":"09/03/2015","bp":"BP: 12936 Dla","tel1":"699 98 29 39","tel2":"674 70 68 67","email":"jbihina@yahoo.fr","adresse":"Edifice SOCAR (BVMAC), entrée \"C\", 4è étage porte 304 \"A\" Akwa-Douala","ville":"Douala"},{"num":24,"nom":"BILEGBEYE Alexis","inscription_num":"323 ECP","inscription_date":"14/05/2025","bp":"BP: 15190 Dla","tel1":"652 50 41 72","tel2":"698 63 93 64","email":"pombileg@yahoo.fr","adresse":"Av. King Akwa, face Ancien Imm. Malborro Douala, Cameroun","ville":"Douala"},{"num":25,"nom":"BIONGOLO MPEGNA Phillipe","inscription_num":"253 ECP","inscription_date":"25/09/2018","bp":"BP: 15573 Ydé","tel1":"699 92 03 36","tel2":"","email":"pbiongolo@yahoo.fr","adresse":"Yaoundé - Avenue Kennedy","ville":"Yaoundé"},{"num":26,"nom":"BODO MANGA Marie Claire Krystelle","inscription_num":"316 ECP","inscription_date":"14/05/2025","bp":"","tel1":"655 23 96 62","tel2":"","email":"marieclaire.bodo@yahoo.fr","adresse":"Imm. CNPS, Tour du Wouri Bonanjo, Douala- Cameroun","ville":"Douala"},{"num":27,"nom":"","inscription_num":"BOUYOU","inscription_date":"337 ECP","bp":"01/10/2025","tel1":"BP: 3340 Dla","tel2":"+24165301004","email":"","adresse":"christelle-tatiana.bouyou@ga.ey.com","ville":"Autre"},{"num":28,"nom":"BWELLE Paul","inscription_num":"295 ECP","inscription_date":"11/10/2023","bp":"BP: 696 Mra","tel1":"697 42 84 50","tel2":"677 41 01 18","email":"paulbwelle@gmail.com","adresse":"Blvd du Renouveau, Imm. FOFIDES à Congoré, Maroua, Cameroun","ville":"Maroua"},{"num":29,"nom":"CHAMPKA YOUSSA Sylvie épse YOUTEMBA","inscription_num":"261 ECP","inscription_date":"17/09/2019","bp":"BP: 3340 Dla","tel1":"677 11 78 18","tel2":"","email":"sylvie.youtemba@cm.ey.com","adresse":"Tour Ernst & Young –Boulevard de la Liberté Akwa Douala","ville":"Douala"},{"num":30,"nom":"CHENWI Elvise","inscription_num":"151 ECP","inscription_date":"24/08/2012","bp":"BP: 952 Dla","tel1":"674 06 48 16","tel2":"694 53 55 16","email":"elvisechenwi@gmail.com","adresse":"301Rue, Résidence le Figaro derrière TRADEX Bonamoussadi Douala","ville":"Douala"},{"num":31,"nom":"CHEUCHEU Albert","inscription_num":"070 ECP","inscription_date":"27/04/2001","bp":"BP: 2592 Dla","tel1":"233 43 04 10","tel2":"233 43 04 11","email":"eccconseils@yahoo.fr","adresse":"Imm. YAYA BELLO face Ancien Hôtel le LIDO Akwa – Douala","ville":"Douala"},{"num":32,"nom":"CHOUMESSI Guy Rostand NENGOU","inscription_num":"298 ECP","inscription_date":"11/10/2023","bp":"","tel1":"698 80 01 04","tel2":"","email":"guyrostandchoumessi@yahoo.fr","adresse":"Vallée Nlongkak, Yaoundé","ville":"Yaoundé"},{"num":33,"nom":"DEMANOU MBOUNA Laurette","inscription_num":"309 ECP","inscription_date":"15/01/2025","bp":"","tel1":"651 22 75 17","tel2":"","email":"laurette.dems@gmail.com","adresse":"B'ssadi, Carrefour Le Kostit, 15553, face Consulat de Russie, Douala","ville":"Douala"},{"num":34,"nom":"DIFOM Emmanuel","inscription_num":"275 ECP","inscription_date":"10/06/2021","bp":"BP: 123 Dla","tel1":"696 59 68 81","tel2":"","email":"emmanuel.difom2@gmail.com","adresse":"Imm. MAKWO Thomas Cités des palmiers, Douala","ville":"Douala"},{"num":35,"nom":"DJADJI KOUEMAHA Martial","inscription_num":"289 ECP","inscription_date":"07/12/2022","bp":"","tel1":"671 37 17 42","tel2":"672 55 61 47","email":"martialdjadji@gmail.com","adresse":"Douala, quartier Logbessou, lieudit carrefour transformateur","ville":"Douala"},{"num":36,"nom":"DJAMBOU MBOUENDEU Stève C.","inscription_num":"237 ECP","inscription_date":"16/06/2017","bp":"BP: 12489 Dla","tel1":"233 42 89 02","tel2":"233 42 89 02","email":"scdjambou@acfcameroun.com","adresse":"Rue Quilien, 1er étage Imm. NGUETCH, Akwa - Douala","ville":"Douala"},{"num":37,"nom":"DJIHA Christophe","inscription_num":"144 ECP","inscription_date":"07/07/2011","bp":"BP: 7690 Dla","tel1":"699 61 39 32","tel2":"","email":"djiha.christophe@yahoo.com","adresse":"Face Centrale Voyage, Akwa-Douala","ville":"Douala"},{"num":38,"nom":"DJOKO DJOUKUIMO Raphaël Wilfred","inscription_num":"281 ECP","inscription_date":"12/07/2022","bp":"","tel1":"676 93 19 85","tel2":"","email":"willydjoko@yahoo.fr","adresse":"Tour Ernst & Young –Boulevard de la Liberté Akwa Douala","ville":"Douala"},{"num":39,"nom":"DJOUM Jean Jules","inscription_num":"083 ECP","inscription_date":"09/08/2004","bp":"BP: 841 Dla","tel1":"699 93 05 12","tel2":"","email":"jjdcpa@yahoo.com","adresse":"Rue Pau Akwa - Douala","ville":"Douala"},{"num":40,"nom":"DJOUOSSIA MOFO LIVIE NIDILE","inscription_num":"317 ECP","inscription_date":"14/05/2025","bp":"","tel1":"679 41 40 14","tel2":"","email":"leviemofo@yahoo.com","adresse":"Bonamoussadi-Douala, Cameroun","ville":"Douala"},{"num":41,"nom":"DOBILL Marcel René","inscription_num":"086 ECP","inscription_date":"12/07/2006","bp":"BP: 1365 Dla","tel1":"233 42 51 10 699 68 26 95","tel2":"233 42 39 16","email":"mrdobill@yahoo.fr","adresse":"1090, Rue du Tribunal à Bonanjo Imm. SoppoPriso Douala","ville":"Douala"},{"num":42,"nom":"DOH LESLIE TITA","inscription_num":"294 ECP","inscription_date":"12/07/2023","bp":"BP: 9199 Dla","tel1":"67 85 48 548","tel2":"","email":"dohleslietita@gmail.com","adresse":"Imm. Boston, Bonabéri, Douala","ville":"Douala"},{"num":43,"nom":"DONFACK Marlène","inscription_num":"315 ECP","inscription_date":"14/05/2025","bp":"","tel1":"679 98 72 08","tel2":"","email":"donfackmarlena@gmail.com","adresse":"Mendong-Yaoundé, Cameroun","ville":"Yaoundé"},{"num":44,"nom":"DONFACK NDONGMO EYIDEM OSEE","inscription_num":"329 ECP","inscription_date":"02/06/2025","bp":"BP: 1319 Dla","tel1":"679 73 09 54","tel2":"","email":"donfackosee@gmail.com","adresse":"2ème étage Imm. SCI Pallas, Rue DROUOT, Akwa-Douala, Cameroun","ville":"Douala"},{"num":45,"nom":"EKOKA EPOUNDE Benoît","inscription_num":"004 ECP","inscription_date":"01/07/1988","bp":"BP: 70 Dla","tel1":"233 42 40 45","tel2":"233 43 18 23","email":"","adresse":"40, rue Quillien, 2° étage, Imm. NGUETCH face JVC, Akwa-Douala","ville":"Douala"},{"num":46,"nom":"EMOK NDOLO Félix","inscription_num":"064 ECP","inscription_date":"16/12/1999","bp":"BP: 4254 Ydé","tel1":"222 23 13 05","tel2":"222 23 13 05","email":"emokndolo1@yahoo.fr","adresse":"298, Av. Monseigneur Vogt- Yaoundé","ville":"Yaoundé"},{"num":47,"nom":"EPEE DIKOBO Guillaume","inscription_num":"131 ECP","inscription_date":"08/01/2009","bp":"BP: 15717 Dla","tel1":"696 05 48 38","tel2":"","email":"ediconseil@yahoo.fr","adresse":"Rue Foch Bonabékombo Akwa – Douala","ville":"Douala"},{"num":48,"nom":"ESSIMI NGONO Paul","inscription_num":"127 ECP","inscription_date":"15/12/2008","bp":"BP: 30117 Ydé","tel1":"222 21 31 99","tel2":"","email":"essimipaul@yahoo.fr","adresse":"Entrée Lycée de Tsinga face Mairie Yaoundé 2ème","ville":"Yaoundé"},{"num":49,"nom":"ESUKISE ESUKISE Martin","inscription_num":"282 ECP","inscription_date":"12/07/2022","bp":"BP: 5689 Dla","tel1":"691 61 14 57","tel2":"","email":"sukie.martin.jr@gmail.com","adresse":"Douala, Cameroun","ville":"Douala"},{"num":50,"nom":"ETOCKE Alexandre Maxime","inscription_num":"308 ECP","inscription_date":"16/10/2024","bp":"","tel1":"699 99 64 31","tel2":"677 83 26026","email":"etalmax@msn.com","adresse":"Rue Marché Alfred Saker Deido, Douala","ville":"Douala"},{"num":51,"nom":"EWANDE Dorette Germaine épse TCHAPNGA","inscription_num":"228 ECP","inscription_date":"14/10/2016","bp":"BP: 13079 Dla","tel1":"677 50 95 08","tel2":"","email":"joetger@yahoo.fr","adresse":"Rond-Point Maetur Bonamoussadi– Douala","ville":"Douala"},{"num":52,"nom":"FANSI Jean-Marie","inscription_num":"200 ECP","inscription_date":"15/04/2014","bp":"BP: 2665 Dla","tel1":"699 91 48 57","tel2":"699 86 44 97","email":"jmfansi2000@yahoo.fr","adresse":"2ème étage Imm. Le Cauris, Rue Alfred Saker Akwa-Douala","ville":"Douala"},{"num":53,"nom":"FAUPA Pierre","inscription_num":"115 ECP","inscription_date":"04/09/2008","bp":"BP: 1418 Lbé","tel1":"699 43 00 94","tel2":"650 48 66 01","email":"faupapierre@yahoo.fr","adresse":"MTN Building, New-Town, Limbé","ville":"Limbé"},{"num":54,"nom":"FETUE Michel","inscription_num":"297 ECP","inscription_date":"11/10/2023","bp":"BP: 3406 Dla","tel1":"650 75 45 99","tel2":"656 84 45 77","email":"m_fetue@yahoo.fr","adresse":"Imm. CIL, Rue DOBEL Akwa-Douala","ville":"Douala"},{"num":55,"nom":"FEUSSI Alain","inscription_num":"286 ECP","inscription_date":"19/10/2022","bp":"BP: 3994 Dla","tel1":"676 21 40 17","tel2":"674 29 00 82","email":"alain.feussi@femocorp.com","adresse":"Imm. La Finale, Rue Joffre, Akwa- Douala","ville":"Douala"},{"num":56,"nom":"FEUTO Samuel","inscription_num":"073 ECP","inscription_date":"18/04/2002","bp":"BP: 6878 Dla","tel1":"677 70 83 99","tel2":"233 42 93 12","email":"samuelfeuto@yahoo.fr","adresse":"Imm. Nangah, 4ème étage, Akwa- Douala","ville":"Douala"},{"num":57,"nom":"FEZE Hubert","inscription_num":"051 ECP","inscription_date":"22/08/1997","bp":"BP: 1225 Ydé","tel1":"222 22 55 41 699 94 42 01","tel2":"222 22 55 34","email":"ernestfeze@hotmail.com","adresse":"A côté de la Cour des Comptes - Yaoundé","ville":"Yaoundé"},{"num":58,"nom":"FODOUOP WAFO Alexis","inscription_num":"244 ECP","inscription_date":"29/01/2018","bp":"BP: 6081 Dla","tel1":"656 03 53 06","tel2":"","email":"alexis.wafo@egea.fr","adresse":"Ecole GSMB WAFO à côté de UBA Bonamoussadi-Douala","ville":"Douala"},{"num":59,"nom":"FOGUE Jules Nazard","inscription_num":"142 ECP","inscription_date":"23/05/2011","bp":"BP: 13138 Dla","tel1":"696 05 65 36","tel2":"+33664003448","email":"jfogue@audifec-conseil.fr","adresse":"Imm. CCF, 5è étage face Mobil Bonakouamouang Akwa-Douala","ville":"Douala"},{"num":60,"nom":"FORCHU NGWA William","inscription_num":"046 ECP","inscription_date":"04/07/1997","bp":"BP: 3842 Dla","tel1":"677 93 71 57","tel2":"694129056","email":"ngwawilliam@gmail.com william.ngwa@ngwanpartners.com","adresse":"Rezidenza la Fede, derrière Ecole Rosseau School Intelligencia, Bonapriso-Douala","ville":"Douala"},{"num":61,"nom":"FOSSI Yves","inscription_num":"133 ECP","inscription_date":"21/12/2009","bp":"BP: 286 Bfssam","tel1":"233 02 33 77","tel2":"233 47 58 93","email":"yves.fossi@yahoo.fr","adresse":"Imm. INSTAP, Carrefour Rhone Poulenc, Makepe - Douala","ville":"Douala"},{"num":62,"nom":"FOSSUNG Michaël FORZEH","inscription_num":"224 ECP","inscription_date":"14/09/2016","bp":"BP: 123 Buéa","tel1":"677 50 58 89","tel2":"","email":"michael.fossung@fomicgroup.cm","adresse":"Opposite ORANGE Molyko Buéa","ville":"Buéa"},{"num":63,"nom":"FOTABONG Ivo ALOHONQUIAH","inscription_num":"173 ECP","inscription_date":"23/10/2012","bp":"BP: 5393 Dla","tel1":"656 61 59 83","tel2":"653 81 78 06","email":"aloh75@yahoo.fr","adresse":"Face El palacio Hôtel, Molyko-Buéa","ville":"Douala"},{"num":64,"nom":"FOTEU Guy Rostant","inscription_num":"264 ECP","inscription_date":"26/11/2019","bp":"BP: 2031 Dla","tel1":"696 49 18 16","tel2":"","email":"gfoteu@yahoo.fr","adresse":"LOGPOM, 1er entrée Chefferie, Douala","ville":"Douala"},{"num":65,"nom":"FOTSO Daniel","inscription_num":"114 E CP","inscription_date":"04/09/2008","bp":"BP: 4119 Dla","tel1":"233 42 18 12","tel2":"233 42 99 14","email":"contact@cabexpertfotsodan.com","adresse":"78, place du Gouvernement, Bonanjo-Douala","ville":"Douala"},{"num":66,"nom":"FOTSO David","inscription_num":"082 ECP","inscription_date":"09/08/2004","bp":"BP: 5142 Dla","tel1":"6 99 93 30 61","tel2":"679 99 80 80","email":"agcconseils04@yahoo.fr","adresse":"Rue Rodolphe Manga Bell, Bali - Douala","ville":"Douala"},{"num":67,"nom":"FOWE André","inscription_num":"089 ECP","inscription_date":"12/07/2006","bp":"BP: 3114 Dla","tel1":"671 62 00 11","tel2":"233 42 85 92","email":"audifexandrefowe@gmail.com","adresse":"Imm. SHO, 1er étage, Akwa Douala","ville":"Douala"},{"num":68,"nom":"GAMENI NDEULE Alain","inscription_num":"044 ECP","inscription_date":"04/07/1997","bp":"BP: 6805 Dla","tel1":"233 43 38 79","tel2":"233 42 11 78","email":"agameni@gapconsultcm.com","adresse":"Imm. Espace Maison 2ème étage 1154 Avenue AHMADOU AHIDJO Akwa Douala","ville":"Douala"},{"num":69,"nom":"GWET Achille Félicien","inscription_num":"272 ECP","inscription_date":"10/06/2021","bp":"BP: 13254 Dla","tel1":"699 65 23 31","tel2":"","email":"achille.gwet@gmail.com","adresse":"Face Total Aéroport, à côté de SAFFANA Hôtel, Douala","ville":"Douala"},{"num":70,"nom":"HAPPY DJEUMO Sylvain","inscription_num":"233 ECP","inscription_date":"10/02/2017","bp":"BP: 6805 Dla","tel1":"654 82 61 18","tel2":"","email":"shappy@gapconsultcm.com","adresse":"Imm. Espace Maison, 1154 Avenue AHMADOU AHIDJO, Akwa- Douala","ville":"Douala"},{"num":71,"nom":"HASSANOU Ibrahima","inscription_num":"068 ECP","inscription_date":"27/10/2000","bp":"BP: 4971 Ydé","tel1":"677 52 58 70","tel2":"655 54 39 64","email":"fidaco.cam@gmail.com fidaco.yaounde@excoafrique.com","adresse":"Avenue Germaine Essos-Descente Hôpital de la CNPS Rue 1271, Yaoundé","ville":"Yaoundé"},{"num":72,"nom":"HEBE Vincent","inscription_num":"139 ECP","inscription_date":"07/09/2010","bp":"BP: 13079 Dla","tel1":"675 26 24 96","tel2":"","email":"cvhconsultants@yahoo.com","adresse":"Feux Rouges BESSENGUE, Imm. COCIMENCAM, Porte 602, Douala","ville":"Douala"},{"num":73,"nom":"JOPWOU Christophe","inscription_num":"193 ECP","inscription_date":"15/04/2014","bp":"BP: 12526 Dla","tel1":"699 92 67 59","tel2":"677 92 58 72","email":"jopwouc@yahoo.fr","adresse":"Rue des Ecoles, Boulevard AHMADOU AHIDJO, Douala","ville":"Douala"},{"num":74,"nom":"KAMADJOU Huguette","inscription_num":"166 ECP","inscription_date":"06/12/2012","bp":"BP: 5508 Ydé","tel1":"699 85 25 02","tel2":"222 22 22 96","email":"huguettekamadjou@gmail.com","adresse":"Imm. carrelé à 100 mètres de la Gendarmerie Nationale – Yaoundé","ville":"Yaoundé"},{"num":75,"nom":"KAMGA FOKA Geoffroy","inscription_num":"210 ECP","inscription_date":"21/07/2015","bp":"BP: 5689 Dla","tel1":"677 50 01 18","tel2":"","email":"geoff_kamga@yahoo.fr","adresse":"Imm CNPS, Bonanjo- Douala","ville":"Douala"},{"num":76,"nom":"KAMGANG FOGANG François","inscription_num":"183 ECP","inscription_date":"31/07/2013","bp":"BP: 3546 Dla","tel1":"670 27 72 73","tel2":"","email":"kamfran02@hotmail.com","adresse":"Imm. KWAMEGNI, 976 Boulevard de la République BESSENGUE, Douala","ville":"Douala"},{"num":77,"nom":"KAMMOGNIE Joseph Max","inscription_num":"165 ECP","inscription_date":"06/12/2012","bp":"BP: 12297 Dla","tel1":"699 93 56 59","tel2":"670 97 22 90","email":"josephmax53@yahoo.fr","adresse":"101 Rue Sylvanie entre Bernabé et Dekage, Akwa-Douala","ville":"Douala"},{"num":78,"nom":"KAMSOU Siméon","inscription_num":"238 ECP","inscription_date":"16/06/2017","bp":"BP: 2994 Dla","tel1":"699 55 55 89","tel2":"","email":"skamsou@yahoo.fr","adresse":"Carrefour IDEAL DALLAS Akwa, Douala","ville":"Douala"},{"num":79,"nom":"KAPSSU Daniel","inscription_num":"002 ECP","inscription_date":"01/07/1988","bp":"BP: 2007 Dla","tel1":"233 42 42 53","tel2":"233 42 97 93","email":"groupek_cie@yahoo.fr","adresse":"N° 558, Rue des Ecoles, Akwa- Douala","ville":"Douala"},{"num":80,"nom":"","inscription_num":"KAYO HUBERT","inscription_date":"332 ECP","bp":"01/10/2025","tel1":"BP: 841 Dla","tel2":"+ 14010 4931 068","email":"","adresse":"wilson.kayo@gmail.com","ville":"Autre"},{"num":81,"nom":"KEMENI Pierre","inscription_num":"186 ECP","inscription_date":"30/10/2013","bp":"BP: 11132 Dla","tel1":"677 06 18 91","tel2":"233 61 42 83","email":"p.kemeni@sympatico.ca","adresse":"Rue Franqueville Imm. Wabo François, 1er étage, Douala","ville":"Douala"},{"num":82,"nom":"KENMEGNE BOUM Alain","inscription_num":"280 ECP","inscription_date":"12/07/2022","bp":"BP: 15337 Dla","tel1":"694 61 21 50","tel2":"677 13 87 11","email":"alainboum1@yahoo.fr","adresse":"AKWA (face Mobil Bonakouamouang) Imm. CCF, Porte 403, Douala","ville":"Douala"},{"num":83,"nom":"","inscription_num":"KIYOYO BIYIGA","inscription_date":"335 ECP","bp":"01/10/2025","tel1":"","tel2":"695 95 99 75","email":"","adresse":"kyobiyiga@gmail.com","ville":"Autre"},{"num":84,"nom":"KOM TCHOUANKEP Patrick","inscription_num":"263 ECP","inscription_date":"26/11/2019","bp":"BP: 11319 Dla","tel1":"699 96 74 70","tel2":"","email":"kompatrick@gmail.com","adresse":"Derrière Centre d’état civil Ndogbong, Douala","ville":"Douala"},{"num":85,"nom":"KOMME née YOMO Cathérine","inscription_num":"222 ECP","inscription_date":"14/07/2016","bp":"BP: 7118 Ydé","tel1":"677 75 08 58","tel2":"699 89 36 68","email":"ktikom@yahoo.fr","adresse":"30m Chapelle Elig-Effa - Yaoundé","ville":"Yaoundé"},{"num":86,"nom":"KONO MANGA Joseph","inscription_num":"236 ECP","inscription_date":"16/06/2017","bp":"BP: 2439 Dla","tel1":"699 62 66 93","tel2":"","email":"komajo2005@yahoo.fr","adresse":"ACE, 86, Boulevard de la liberté, Imm. SOCAR, Entrée C, Douala","ville":"Douala"},{"num":87,"nom":"KOOH II Charles","inscription_num":"010 ECP","inscription_date":"01/07/1988","bp":"BP: 1264 Dla","tel1":"233 42 99 40","tel2":"233 43 05 15","email":"ckooh2@yahoo.fr","adresse":"Nouvel Imm. City 96 Rue Flatters Bonanjo-Douala","ville":"Douala"},{"num":88,"nom":"KOOH II Pamela épse BISSECK","inscription_num":"243 ECP","inscription_date":"29/01/2018","bp":"BP: 1230 Dla","tel1":"699 62 68 79","tel2":"","email":"pamkooh@yahoo.fr","adresse":"NEWKO AUDIT - 389, rue 1239 (Rue Toyota) - Bonapriso, Douala","ville":"Douala"},{"num":89,"nom":"KOOH GOUATE Luc Vivien","inscription_num":"325 ECP","inscription_date":"14/05/2025","bp":"","tel1":"697 49 12 38","tel2":"","email":"vivienkooh@gmail.com","adresse":"Rue 1215, Bonapriso, lieu-dit Hydrocarbures, Douala","ville":"Douala"},{"num":90,"nom":"KOUEMO TCHAKOUTO","inscription_num":"049 ECP","inscription_date":"24/12/1997","bp":"BP: 15190 Dla","tel1":"652 50 41 72","tel2":"655 06 49 81","email":"cabinet_ckt2019@yahoo.com","adresse":"Rue Sylvanie face Ameublerie Akwa, Douala","ville":"Douala"},{"num":91,"nom":"KOUL A WELL Louis Félix","inscription_num":"067 ECP","inscription_date":"20/07/2000","bp":"BP: 143 Dla","tel1":"243 19 31 30 699 91 67 39","tel2":"675 24 08 08","email":"koulawellassocies@yahoo.fr","adresse":"301. Bis Rue des Manguiers, Douala","ville":"Douala"},{"num":92,"nom":"KOUOH KINGUE Cyrille","inscription_num":"178 ECP","inscription_date":"31/07/2013","bp":"BP: 6805 Dla","tel1":"233 43 38 79","tel2":"233 42 11 78","email":"cyrille.kouoh@yhotmail.fr","adresse":"Imm. Espace Maison 2e étage 1154 Avenue Ahmadou Ahidjo Akwa-Douala","ville":"Douala"},{"num":93,"nom":"KUATE FODOUOP Clément","inscription_num":"074 ECP","inscription_date":"18/04/2004","bp":"BP: 44 Dla","tel1":"699 88 86 85","tel2":"","email":"ckfodouop@gmail.com","adresse":"558, Rue des Ecoles, Akwa, Douala","ville":"Douala"},{"num":94,"nom":"KUATE WAMBO Merlin","inscription_num":"291 ECP","inscription_date":"25/05/2023","bp":"BP: 8475 Dla","tel1":"677 57 13 45","tel2":"","email":"merlinkuate@gmail.com","adresse":"Ndogbong-Douala, Cameroun","ville":"Douala"},{"num":95,"nom":"KUETA TOULEPI Linda épse KENNE","inscription_num":"285 ECP","inscription_date":"19/10/2022","bp":"","tel1":"679 10 14 70","tel2":"","email":"kuetatoulepilinda@gmail.com","adresse":"Biyemassi lycée, face station Green Oil, 3e étage, porte 2, Yaoundé","ville":"Yaoundé"},{"num":96,"nom":"KUWAN Thiery DINLA","inscription_num":"276 ECP","inscription_date":"27/10/2021","bp":"BP: 13199 Dla","tel1":"677 31 14 80","tel2":"","email":"thiery.kuwan@cabinetkuwan.com","adresse":"454 Rue Koloko, Bonapriso, Douala","ville":"Douala"},{"num":97,"nom":"KWEDY EBONGUE Paul","inscription_num":"195 ECP","inscription_date":"15/04/2014","bp":"BP: 5669 Dla","tel1":"233 43 99 39","tel2":"","email":"paul.kwedi@bekolo-partners.com","adresse":"60, Rue de la MOTTE-PIQUET, Imm. Crédit Foncier, Bonanjo-Douala","ville":"Douala"},{"num":98,"nom":"KWONDABONG MBOSI John","inscription_num":"277 ECP","inscription_date":"27/10/2021","bp":"BP: 59 Bda","tel1":"677 07 10 51","tel2":"650 91 34 27","email":"johnmbosi@yahoo.com","adresse":"City Chemist Bamenda","ville":"Bamenda"},{"num":99,"nom":"","inscription_num":"LATIE KOUONGNI","inscription_date":"330 ECP","bp":"01/10/2025","tel1":"","tel2":"676 82 78 03 671 75 55 74","email":"0670058325","adresse":"fabricelatie@gmail.com","ville":"Autre"},{"num":100,"nom":"LEHTENO CHOFOR Innocent","inscription_num":"296 ECP","inscription_date":"11/10/2023","bp":"BP: 9204 Dla","tel1":"678 49 09 91","tel2":"","email":"choforinnocent89@gmail.com","adresse":"Bonapriso-Douala, BGFI Bank","ville":"Douala"},{"num":101,"nom":"LEWONO MBASSI Timothée","inscription_num":"162 ECP","inscription_date":"06/12/2012","bp":"BP: 12038 Dla","tel1":"677 76 43 06","tel2":"699 74 09 23","email":"tlewonombassi@yahoo.com","adresse":"Imm. NKAKE Fils, 3è étage Bessengue, Deido-Douala","ville":"Douala"},{"num":102,"nom":"LIBONG René","inscription_num":"267 ECP","inscription_date":"06/04/2021","bp":"BP: 15198 Dla","tel1":"233 43 23 06 233 43 96 79","tel2":"233 43 96 85","email":"rlibong@auditec-foirier.com","adresse":"Rue 96, Centre d’Affaires Flatters, suite 404, Bonanjo- Douala","ville":"Douala"},{"num":103,"nom":"LOBE DANIEL","inscription_num":"307 ECP","inscription_date":"16/10/2024","bp":"BP : 8747 Dla","tel1":"679 52 25 14","tel2":"","email":"daniel.lobe@dlca-associates.com","adresse":"Rue Franqueville, Akwa-Douala","ville":"Douala"},{"num":104,"nom":"LONKEU Théodore","inscription_num":"163 ECP","inscription_date":"06/12/2012","bp":"BP: 8391 Dla","tel1":"699 67 16 92","tel2":"680 00 26 82","email":"cabilonk@yahoo.fr","adresse":"Rond-point Douche - Imm. APPOLLO GAMES (3e étage), Akwa -Douala","ville":"Douala"},{"num":105,"nom":"LONTOUO TCHOUALA Thierry","inscription_num":"314 ECP","inscription_date":"14/05/2025","bp":"","tel1":"693 63 70 35","tel2":"+33668065573","email":"thierry@cabinetpractys.com","adresse":"Bali, Imm. CEDAN, Douala, Cameroun","ville":"Douala"},{"num":106,"nom":"MABOU MAWA Elianor","inscription_num":"240 ECP","inscription_date":"17/10/2017","bp":"BP: 512 Dla","tel1":"699 65 66 70","tel2":"699 95 40 40","email":"e_tagne@yahoo.fr","adresse":"Rue Pasteur LOTTIN SAME – Akwa, Douala","ville":"Douala"},{"num":107,"nom":"MAFONKOU Lydie Flore","inscription_num":"266 ECP","inscription_date":"26/04/2020","bp":"BP: 1444 Ydé","tel1":"698 76 79 40","tel2":"","email":"mafonkouly@yahoo.fr","adresse":"Yaoundé, MBALLA 2 (proche du carrefour REGIS)","ville":"Yaoundé"},{"num":108,"nom":"MAKOUDJOU MANSSA Arlette Stéphanie","inscription_num":"326 ECP","inscription_date":"14/0/2025","bp":"","tel1":"699 65 56 66","tel2":"","email":"stephanie.manssa@yahoo.fr","adresse":"Ndogbong-Zacheman, Douala- Cameroun","ville":"Douala"},{"num":109,"nom":"MANGA NTONYE Epse MOBY MPAH Reine","inscription_num":"234 ECP","inscription_date":"10/02/2017","bp":"BP: 2248 Dla","tel1":"696 51 00 42","tel2":"699 94 00 28","email":"rlcmanga@yahoo.fr","adresse":"362, Rue Boué de LaPeyrère (Rue MERMOZ), Akwa-Douala","ville":"Douala"},{"num":110,"nom":"MANG-NYEBEL André","inscription_num":"241 ECP","inscription_date":"29/01/2018","bp":"BP: 5701 Dla","tel1":"697 81 00 99","tel2":"","email":"amang@hlbacp.com","adresse":"Audit Consult Plus, Bd la République, Imm. CEDAM, Bali-Douala","ville":"Douala"},{"num":111,"nom":"MBA Charles","inscription_num":"204 ECP","inscription_date":"25/09/2014","bp":"BP: 3956 Dla","tel1":"674 63 55 44","tel2":"","email":"mba.charles@gmail.com","adresse":"Rue du Commandant Fuller Bonakouamouang Akwa–Douala","ville":"Douala"},{"num":112,"nom":"MBOUKEM Célestin","inscription_num":"038 ECP","inscription_date":"23/02/1996","bp":"BP: 5662 Dla","tel1":"670 83 14 43","tel2":"691 32 75 00","email":"celestin.mboukem2@gmail.com","adresse":"Bota Wasa Custum, Limbé","ville":"Douala"},{"num":113,"nom":"MEGUEU épse KENGNE Sarra","inscription_num":"258 ECP","inscription_date":"11/01/2019","bp":"BP: 4753 Dla","tel1":"679 43 33 07","tel2":"695 42 27 52","email":"sarra.kengne@orange.fr","adresse":"Rue Prince de Galle Akwa - Douala","ville":"Douala"},{"num":114,"nom":"MENYE Télesphore Thierry","inscription_num":"322 ECP","inscription_date":"14/05/2025","bp":"BP: 6317 Ydé","tel1":"655 96 77 37","tel2":"","email":"menyethierry@gmail.com","adresse":"Derrière l'usine à Bastos –Yaoundé, Cameroun","ville":"Yaoundé"},{"num":115,"nom":"MEUTCHEDJE Augustin","inscription_num":"205 ECP","inscription_date":"25/09/2014","bp":"BP: 5812 Dla","tel1":"243 11 15 67","tel2":"233 42 67 24","email":"augustin.meutchedje@coficore.com","adresse":"Rue du Commandant Fuller Bonakouamouang, Akwa– Douala","ville":"Douala"},{"num":116,"nom":"MFOU’OU Jean- Claude","inscription_num":"063 ECP","inscription_date":"16/12/1999","bp":"BP: 14670 Ydé","tel1":"697 14 32 87","tel2":"653 22 43 88","email":"jcmfouou@yahoo.fr","adresse":"Institut Supérieur des Affaires MVOG NTIGUI, Face station, Yaoundé 3","ville":"Yaoundé"},{"num":117,"nom":"MMANDOA Fidèle Bienvenu","inscription_num":"242 ECP","inscription_date":"29/01/2018","bp":"BP: 3791 Dla","tel1":"675 29 12 53","tel2":"","email":"fidele.mmandoa@mazars.cm","adresse":"FORVIS MAZARS CAMEROUN SA, Douala","ville":"Douala"},{"num":118,"nom":"MOMO Jean-Marie","inscription_num":"025 ECP","inscription_date":"24/03/1992","bp":"BP: 4568 Dla","tel1":"233 47 56 57","tel2":"233 47 56 59","email":"fiditconseil@yahoo.fr","adresse":"Denver Boulevard Bonamoussadi- Douala","ville":"Douala"},{"num":119,"nom":"MONTHE Henri","inscription_num":"167 ECP","inscription_date":"06/12/2012","bp":"BP: 2259 Dla","tel1":"699 84 48 50","tel2":"","email":"henrimonthe@yahoo.fr","adresse":"Face Collège KING Akwa-Douala","ville":"Douala"},{"num":120,"nom":"MONTHEU Basile","inscription_num":"117 ECP","inscription_date":"04/09/2008","bp":"BP: 1999 Dla","tel1":"699 93 49 23","tel2":"233 43 09 44","email":"basilemontheu@yahoo.fr","adresse":"Maison du matériel, 1er étage, Sable– Bonamoussadi, Douala","ville":"Douala"},{"num":121,"nom":"MOTH Samuel Dieudonné","inscription_num":"071 ECP","inscription_date":"13/08/2001","bp":"BP: 3468 Dla","tel1":"677 76 02 50","tel2":"233 42 60 43","email":"samueldmoth@yahoo.fr","adresse":"Imm. Kassap, 9e étage Akwa - Douala","ville":"Douala"},{"num":122,"nom":"MOTOKWA WAFO Donatien","inscription_num":"169 ECP","inscription_date":"06/12/2012","bp":"BP: 1544 Ydé","tel1":"696 32 26 03","tel2":"677 75 26 43","email":"groupegeci@yahoo.fr","adresse":"Quartier FOUDA, derrière la LPF du Cameroun, Yaoundé","ville":"Yaoundé"},{"num":123,"nom":"MOUAFO Vincent Etienne Fils","inscription_num":"310 ECP","inscription_date":"15/01/2025","bp":"","tel1":"659 14 87 70","tel2":"","email":"vincentetiennemouafo@gmail.com","adresse":"Nkodzoa, derrière Station-Service BOCOM, Yaoundé","ville":"Yaoundé"},{"num":124,"nom":"MOUENDE T. Thomas","inscription_num":"048 ECP","inscription_date":"06/06/1997","bp":"BP: 2713 Ydé","tel1":"677 70 88 83","tel2":"222 22 90 73 222 23 28 28","email":"gifexcameroun@yahoo.fr","adresse":"A côté BEAC Centrale, Elig – Essono Yaoundé","ville":"Yaoundé"},{"num":125,"nom":"MOUENDI MOUENDI Nemesius","inscription_num":"101 ECP","inscription_date":"24/11/2006","bp":"BP: 5393 Dla","tel1":"233 42 55 56 233 43 64 36","tel2":"233 42 55 69","email":"nmouendi@deloitte.com","adresse":"Imm. CNPS 6è étage face Province du Littoral –Douala","ville":"Douala"},{"num":126,"nom":"MOUKAM Fidèle","inscription_num":"016 ECP","inscription_date":"28/05/1990","bp":"BP: 12867 Dla","tel1":"233 42 89 54","tel2":"233 42 40 41","email":"audirexnet@yahoo.com","adresse":"Imm. Hogmeni à Bali-Douala","ville":"Douala"},{"num":127,"nom":"MOUSSA Ismaël","inscription_num":"299 ECP","inscription_date":"22/11/2023","bp":"BP: 4971 Ydé","tel1":"242 01 06 23","tel2":"","email":"moussasp@gmail.com","adresse":"FIDACO Essos, descente Hôpital de la CNPS, Yaoundé","ville":"Yaoundé"},{"num":128,"nom":"MOUSSONGO GERMAINE EPSE MOTH","inscription_num":"312 ECP","inscription_date":"19/03/2025","bp":"BP : 3468 Dla","tel1":"677 76 02 51","tel2":"","email":"germaine_moth@yahoo.fr","adresse":"Imm. Kassap, 9è étage Akwa, Douala","ville":"Douala"},{"num":129,"nom":"MVETIMBO TAMBO Jules","inscription_num":"188 ECP","inscription_date":"20/12/2013","bp":"BP: 5603 Dla","tel1":"679 75 30 89","tel2":"","email":"tambo.jules69@yahoo.fr","adresse":"Imm. SOCAR, Derrière DSX, Akwa - Douala","ville":"Douala"},{"num":130,"nom":"NACK NDJOM Zachée E.","inscription_num":"220 ECP","inscription_date":"15/04/2016","bp":"BP: 608 Dla","tel1":"698 34 74 61","tel2":"698 94 14 57","email":"emmanuel.nack@audifine.fr","adresse":"2è étage, Imm. face Hôtel Solidarité, 19 Rue Dikoume Bell, Bali - Douala","ville":"Douala"},{"num":131,"nom":"NANFACK DJAGHO Jacques Botraire","inscription_num":"265 ECP","inscription_date":"26/11/2019","bp":"BP: 3223 Dla","tel1":"652 02 46 79","tel2":"694 32 10 00","email":"botraire@yahoo.fr","adresse":"CAEAC - Akwa, Rue BEBEY EYIDI, Douala","ville":"Douala"},{"num":132,"nom":"NCHINGOU MOUCHILI Abdoulaye","inscription_num":"211 ECP","inscription_date":"21/07/2015","bp":"BP: 4456 Dla","tel1":"677 50 01 18","tel2":"695 49 63 46","email":"abdoulaye.mouchili@cm.ey.com","adresse":"Tour Ernst & Young –Boulevard de la Liberté, Akwa-Douala","ville":"Douala"},{"num":133,"nom":"NDZANA Odile Thérèse Laura","inscription_num":"256 ECP","inscription_date":"11/01/2019","bp":"BP: 5563 Dla","tel1":"650 11 28 33","tel2":"","email":"ondzana@yahoo.com","adresse":"5e étage Imm. Grassfield, 620, Rue du Gouverneur, Bonanjo-Douala","ville":"Douala"},{"num":134,"nom":"NEM NUEMSI Franklin Brice","inscription_num":"301 ECP","inscription_date":"22/11/2023","bp":"BP: 5563 Dla","tel1":"696 18 47 22","tel2":"","email":"bnem@kpmg.cm","adresse":"5e étage Imm. Grassfield, 620, Rue du Gouverneur, Bonanjo-Douala","ville":"Douala"},{"num":135,"nom":"NFOR Gabriel TUMBONG","inscription_num":"259 ECP","inscription_date":"11/01/2019","bp":"BP: 626 Bda","tel1":"664 96 61 27","tel2":"6 76 68 31 84","email":"gabnfor@yahoo.com","adresse":"785 Avenue King Akwa Douala & City Chemist Round about Bamenda","ville":"Douala"},{"num":136,"nom":"","inscription_num":"NGADJUI","inscription_date":"331 ECP","bp":"01/10/2025","tel1":"","tel2":"675 00 89 80","email":"","adresse":"quentingadjui@yahoo.fr","ville":"Autre"},{"num":137,"nom":"NGADO FANDJA Gaëtan","inscription_num":"306 ECP","inscription_date":"12/06/2024","bp":"BP: 3250 Dla","tel1":"691 67 11 79","tel2":"0033780485435","email":"gaetan.fandja@fandja-louvel.com","adresse":"Imm. CECIC Bonabéri, Douala","ville":"Douala"},{"num":138,"nom":"NGAN Jean","inscription_num":"249 ECP","inscription_date":"17/04/2018","bp":"BP: 12817 Ydé","tel1":"699 21 84 77","tel2":"696 94 20 65","email":"ngan_cm2000@yahoo.fr","adresse":"Essos au lieu-dit Pakita à côté du Paris Foot, Yaoundé","ville":"Yaoundé"},{"num":139,"nom":"NGANKAM NJIMGOU Vincent","inscription_num":"190 ECP","inscription_date":"03/02/2014","bp":"BP: 15459 Dla","tel1":"679 74 57 91","tel2":"","email":"vngankam@gmail.com","adresse":"Imm. FIGEC Bonamoussadi-Douala","ville":"Douala"},{"num":140,"nom":"NGATCHA KUINGA Patrick Joël","inscription_num":"293 ECP","inscription_date":"12/07/2023","bp":"","tel1":"698 83 52 51","tel2":"","email":"pjngatcha@gmail.com","adresse":"Bali, Imm. CEDAN, Douala, Cameroun","ville":"Douala"},{"num":141,"nom":"NGATCHOU NANA Jamel Didier","inscription_num":"215 ECP","inscription_date":"19/11/2015","bp":"BP: 13853 Ydé","tel1":"696 37 80 30","tel2":"","email":"didier.ngatchou@gmail.com","adresse":"Rue Sébastien ESSOMBA-EKOUDOU (à côté de la station MRS)","ville":"Yaoundé"},{"num":142,"nom":"NGAYA NKALONYA NJIWAT Eunice","inscription_num":"292 ECP","inscription_date":"12/07/2023","bp":"BP: 3856 Dla","tel1":"656 30 99 96","tel2":"","email":"mem_eunice@hotmail.com","adresse":"Douala, Cameroun","ville":"Douala"},{"num":143,"nom":"NGOLLE NSANG METUGE B.","inscription_num":"269 ECP","inscription_date":"06/04/2021","bp":"BP: 15551 Dla","tel1":"658 45 79 76","tel2":"","email":"brianmetuge@yahoo.com","adresse":"KPMG Afrique Centrale, Douala","ville":"Douala"},{"num":144,"nom":"NGONO BODO Rodrigue","inscription_num":"278 ECP","inscription_date":"06/04/2022","bp":"","tel1":"691 76 82 85","tel2":"","email":"rodrigue.bodo@rodecconseils.com","adresse":"2895, NDOBO-Bonabéri (entrée après BELGOCAM), Douala","ville":"Douala"},{"num":145,"nom":"NGUE Rémy Emmanuel","inscription_num":"065 ECP","inscription_date":"19/05/2000","bp":"BP: 3015 Dla","tel1":"233 43 67 93","tel2":"233 43 67 93","email":"ficadexren@gmail.com","adresse":"Imm. Grand Palace – 4è étage – Akwa- Douala","ville":"Douala"},{"num":146,"nom":"NGUENE NGUENE Jean Calvin","inscription_num":"252 ECP","inscription_date":"25/09/2018","bp":"BP: 14 354 Ydé","tel1":"679 50 05 20","tel2":"655 673 586","email":"jcnguene2016@gmail.com","adresse":"Yaoundé -MAÉTUR Nkomo - Lieu-dit : Carrefour Résidence MINDEF","ville":"Yaoundé"},{"num":147,"nom":"NGUESSI Marcel","inscription_num":"110 ECP","inscription_date":"05/09/2007","bp":"BP: 5363 Dla","tel1":"233 43 65 28 677 78 85 68","tel2":"233 43 65 28","email":"cabinetmarcelnguessi@yahoo.fr","adresse":"1er étage Imm. Arrière Pharmacie du Centre, Akwa-Douala","ville":"Douala"},{"num":148,"nom":"NGUIMBOUS Lucas","inscription_num":"019 ECP","inscription_date":"07/03/1991","bp":"BP: 4974 Ydé","tel1":"697 51 94 95 691 32 75 57","tel2":"+33 6 20 69 15 26","email":"lucas.nguimbous@fullbusi.com","adresse":"Rue Ceper Elig-Essono, Imm. KOUTANG - 2e étage, Yaoundé","ville":"Yaoundé"},{"num":149,"nom":"NIEBOU Achille Aimé","inscription_num":"069 ECP","inscription_date":"20/02/2001","bp":"BP: 30585 Ydé","tel1":"677 17 53 28","tel2":"694 22 04 76","email":"niebou_aa@yahoo.fr","adresse":"Imm. du Dr EDOU, face Ecole publique d’Etoudi, Yaoundé","ville":"Yaoundé"},{"num":150,"nom":"NINTCHEU Lys-Carol EPSE NZEUTAM","inscription_num":"321 ECP","inscription_date":"14/05/2025","bp":"BP: 15516 Dla","tel1":"677 55 38 42","tel2":"","email":"nintcheulys@yahoo.fr","adresse":"6ème étage Imm. LA FINAL, Rue Joffre Akwa, Douala-Cameroun","ville":"Douala"},{"num":151,"nom":"NITCHEU Sébastien","inscription_num":"155 ECP","inscription_date":"24/08/2012","bp":"BP: 3905 Dla","tel1":"699 90 14 92","tel2":"","email":"sen_gafc@yahoo.fr","adresse":"Face polyclinique de la gare BESSENGUE, Douala","ville":"Douala"},{"num":152,"nom":"NJALL BIKOK Jules Alain","inscription_num":"054 ECP","inscription_date":"15/05/1998","bp":"BP: 3791 Dla","tel1":"233 42 42 47 233 42 55 48","tel2":"233 42 91 70","email":"jules-alain.NJALL.BIKOK@mazars.cm","adresse":"Imm. Ex. AMACAM 3ème étage Akwa - Douala","ville":"Douala"},{"num":153,"nom":"NJANTA Ebénezer","inscription_num":"095 ECP","inscription_date":"12/07/2006","bp":"BP: 3223 Dla","tel1":"677 70 64 67","tel2":"694 49 52 71","email":"njantaeben@hotmail.com","adresse":"Rue BEBEY EYIDI, Ancienne Agence SONEL Akwa – Douala","ville":"Douala"},{"num":154,"nom":"NJEUKAM NJEUMEN Guillaume","inscription_num":"062 ECP","inscription_date":"25/11/1999","bp":"BP: 7104 Dla","tel1":"233 42 76 78","tel2":"233 42 69 87","email":"gnjeukam_njeumen@yahoo.fr","adresse":"Boulevard de la Liberté – Imm. Drugstore 3è étage, Douala","ville":"Douala"},{"num":155,"nom":"NJI Pascal","inscription_num":"230 ECP","inscription_date":"14/12/2016","bp":"BP: 5689 Dla","tel1":"677 11 64 63","tel2":"233 42 86 09","email":"pascalnji@gmail.com","adresse":"Imm. Adele, Av. de l'Indépendance, Bonapriso, Douala","ville":"Douala"},{"num":156,"nom":"NJIKI TJOCK Théodore","inscription_num":"192 ECP","inscription_date":"15/04/2014","bp":"BP: 387 Dla","tel1":"696 94 49 51","tel2":"677 76 79 56","email":"anjikitjok@yahoo.fr","adresse":"Rue Rodolphe Douala Manga Bell - Bali, Douala","ville":"Douala"},{"num":157,"nom":"NJINWI Julius TCHE","inscription_num":"231 ECP","inscription_date":"14/12/2016","bp":"BP: 5689 Dla","tel1":"699 19 24 46","tel2":"233 42 86 09","email":"juliustche@yahoo.com","adresse":"Imm. CNPS, Bonanjo- Douala","ville":"Douala"},{"num":158,"nom":"NJOH François Maurice","inscription_num":"052 ECP","inscription_date":"19/12/1998","bp":"BP: 427 Dla","tel1":"696 99 50 72 233 42 82 30","tel2":"233 42 82 30","email":"njohfrancois@yahoo.fr","adresse":"791, Rue Vasnitex face restaurant Soukalla Bonapriso Douala","ville":"Douala"},{"num":159,"nom":"NJOKO Jean C laude","inscription_num":"143 ECP","inscription_date":"23/05/2011","bp":"BP: 12692 Dla","tel1":"699 91 08 10","tel2":"","email":"cabinetnjoko@yahoo.fr","adresse":"Rue Docteur JAMOT, Ancienne porte Laquintinie Ngodi-Akwa, Douala","ville":"Douala"},{"num":160,"nom":"NJOMNGANG Jean Calvin","inscription_num":"174 ECP","inscription_date":"01/03/2013","bp":"BP: 1229 Dla","tel1":"699 88 09 12","tel2":"233 44 60 79","email":"njc.calvin@gmail.com","adresse":"TAMJA face pharmacie du Secours, Bafoussam","ville":"Douala"},{"num":161,"nom":"NJUMBE Sylvester KOME","inscription_num":"176 ECP","inscription_date":"24/04/2013","bp":"BP: 5689 Dla","tel1":"677 50 03 72","tel2":"677 50 63 53","email":"sylvesterkomenjumbe@gmail.com","adresse":"Imm. Adele, Av. de l'Indépendance, Bonapriso, Douala","ville":"Douala"},{"num":162,"nom":"NKAMENJO NYA Norbert","inscription_num":"058 ECP","inscription_date":"28/02/1998","bp":"BP: 11163 Ydé","tel1":"699 93 40 10","tel2":"655 29 58 61","email":"interwac2@yahoo.fr","adresse":"En face de l'Ambassade de la RDC, Bastos, Yaoundé","ville":"Yaoundé"},{"num":163,"nom":"NKEN Robert","inscription_num":"145 ECP","inscription_date":"16/05/2012","bp":"BP: 3883 Dla","tel1":"699 85 05 94","tel2":"233 43 96 79","email":"ropnken@yahoo.fr","adresse":"Imm. Victoria 2e étage 316, Rue Victo ria Bonanjo–Douala","ville":"Douala"},{"num":164,"nom":"NKOA Etienne","inscription_num":"303 ECP","inscription_date":"17/01/2024","bp":"BP : 6526 Ydé","tel1":"655 23 99 41","tel2":"","email":"anastrabella@yahoo.fr","adresse":"Ahala II, côté ECOPARK, Yaoundé","ville":"Yaoundé"},{"num":165,"nom":"NKOPA PANDIA Francis","inscription_num":"179 ECP","inscription_date":"24/04/2013","bp":"BP: 17029 Dla","tel1":"671 60 51 76","tel2":"","email":"cabinetnkopa@yahoo.fr","adresse":"Ancien Paris Dancing, Douala","ville":"Douala"},{"num":166,"nom":"NKWANTCHOA Roger","inscription_num":"118 ECP","inscription_date":"04/09/2008","bp":"BP: 2592 Dla","tel1":"233 43 15 19","tel2":"233 42 63 91","email":"rogernkwantchoa@yahoo.fr","adresse":"Carrefour Direction CAMWATER Bonanjo – Douala","ville":"Douala"},{"num":167,"nom":"NOA ESSOMBA Julien","inscription_num":"271 ECP","inscription_date":"10/06/2021","bp":"BP: 7684 Ydé","tel1":"677 58 51 58","tel2":"+33658338066","email":"julien_noa@yahoo.fr","adresse":"Imm. CBC NKOL-ETON, Yaoundé","ville":"Yaoundé"},{"num":168,"nom":"NOUBISSI Pierre Collins","inscription_num":"031 ECP","inscription_date":"15/09/1994","bp":"BP: 2513 Ydé","tel1":"222 20 61 18","tel2":"222 20 61 19","email":"cafex_cm@yahoo.fr","adresse":"Nlongkak derrière OAPI, Rue Ceper (1036), Yaoundé","ville":"Yaoundé"},{"num":169,"nom":"NYECK DAVID François","inscription_num":"008 ECP","inscription_date":"01/07/1988","bp":"BP: 6646 Ydé","tel1":"242 30 60 70 699 99 49 39","tel2":"2 4 2 3 0 60 70 242 30 27 03","email":"d.nyeck@aol.com","adresse":"Route de l’aviation, Yaoundé","ville":"Yaoundé"},{"num":170,"nom":"NYECK LISSOK François","inscription_num":"180 ECP","inscription_date":"01/03/2013","bp":"BP: 6646 Ydé","tel1":"694 36 74 42","tel2":"242 30 60 70 242 30 27 03","email":"fnyeck@gmail.com","adresse":"86 Boulevard de l'OUA, Route de l’Autorité aéronautique, Yaoundé","ville":"Yaoundé"},{"num":171,"nom":"NYOUNG Joseph Ghislain","inscription_num":"283 ECP","inscription_date":"19/10/2022","bp":"","tel1":"699 79 40 05","tel2":"","email":"ghislain.nyoung@cm.gt.com","adresse":"19, Rue Dikoume Bell, 2ème étage, Bali -Douala","ville":"Douala"},{"num":172,"nom":"NZENGA Pierre","inscription_num":"097 ECP","inscription_date":"12/07/2006","bp":"BP: 4345 Ydé","tel1":"677 76 05 67","tel2":"222 23 72 24","email":"nzengapierre@yahoo.fr","adresse":"Imm. Baden Baden face NZIKO, Yaoundé","ville":"Yaoundé"},{"num":173,"nom":"NZITSA Michel","inscription_num":"274 ECP","inscription_date":"10/06/2021","bp":"BP: 12481 Ydé","tel1":"699 45 06 40 694 50 00 77","tel2":"242 15 99 56","email":"cabinetnzitsa_conseil@yahoo.com","adresse":"Avenue Marc Vivien Foé, Imm. LAMAT, 1er étage, Yaoundé","ville":"Yaoundé"},{"num":174,"nom":"OKALLA AHANDA Jean Pierre","inscription_num":"039 ECP","inscription_date":"15/12/1995","bp":"BP: 12 628 Dla","tel1":"233 42 78 87 243 00 28 05","tel2":"233 42 83 15","email":"oaadla@okalla-ahanda.com","adresse":"Angle Rue Bouée de LaPeyrère et Prince de Galles Akwa – Douala","ville":"Douala"},{"num":175,"nom":"ONAMBELE Denis Roland","inscription_num":"076 ECP","inscription_date":"18/07/2002","bp":"BP: 2439 Dla","tel1":"695 06 98 13","tel2":"654 30 71 91","email":"dr.onambele@gmail.com","adresse":"Imm. SOCAR, entrée C – 3e étage porte 304, Akwa- Douala","ville":"Douala"},{"num":176,"nom":"OND HAMGA Yves Roger","inscription_num":"059 ECP","inscription_date":"03/05/1999","bp":"BP: 3843 Dla","tel1":"699 53 12 00","tel2":"243 01 13 22","email":"cabondh@yahoo.fr","adresse":"Imm. NDEKE & fils, 2ème étage, 58, Rue des manguiers Koumassi –Douala","ville":"Douala"},{"num":177,"nom":"OSSIBI ARSENE DIDACE","inscription_num":"336 ECP","inscription_date":"01/10/2025","bp":"BP: 3340 Dla","tel1":"+242055278144","tel2":"","email":"arsene-didace.ossibi@cg.ey.com","adresse":"Tour Ernst & Young –Boulevard de la Liberté Akwa Douala","ville":"Douala"},{"num":178,"nom":"PEKEKUE Zakari","inscription_num":"125 ECP","inscription_date":"04/09/2008","bp":"BP: 6297 Ydé","tel1":"222 21 36 31 699 90 97 59","tel2":"222 21 36 31","email":"pekekue@yahoo.fr","adresse":"Imm. NGAH & DANY, Face Société SMALTO Quartier FOUDA - Yaoundé","ville":"Yaoundé"},{"num":179,"nom":"PINGA PINGA Rigobert","inscription_num":"270 ECP","inscription_date":"10/06/2021","bp":"BP: 2768 Dla","tel1":"233 43 55 30","tel2":"+1 240 381 82 73","email":"rpingapinga@gmail.com","adresse":"Rue Castelnau Akwa à coté de vision confort, Douala","ville":"Douala"},{"num":180,"nom":"POOCH Simon","inscription_num":"197 ECP","inscription_date":"15/04/2014","bp":"BP: 35238 Ydé","tel1":"242 65 14 86 694 44 81 71","tel2":"242 65 14 86","email":"simonpooch091@gmail.com","adresse":"Nouvelle route Bastos - en face de L'ART, Yaoundé","ville":"Yaoundé"},{"num":181,"nom":"POUNGOM Raphael","inscription_num":"079 ECP","inscription_date":"02/06/2003","bp":"BP: 8539 Dla","tel1":"691 36 65 34","tel2":"","email":"cabinet.poungom@orange.fr","adresse":"Yassa, Entrée Chirac, Douala","ville":"Douala"},{"num":182,"nom":"POUOKAM KOUAM Frank M.","inscription_num":"218 ECP","inscription_date":"15/04/2016","bp":"BP: 12783 Dla","tel1":"677 44 44 08","tel2":"","email":"mkouam@yahoo.fr","adresse":"En face MAHIMA, Akwa-Douala","ville":"Douala"},{"num":183,"nom":"PUNGONG Elias","inscription_num":"153 ECP","inscription_date":"24/08/2012","bp":"BP: 12356 Dla","tel1":"675 24 31 72","tel2":"","email":"elias.pungong@gmail.com","adresse":"193 Rue KOLOKO, Bonapriso, Douala","ville":"Douala"},{"num":184,"nom":"RIQUIER Lucien Louis","inscription_num":"015 ECP","inscription_date":"06/07/1989","bp":"BP: 3791 Dla","tel1":"695 99 02 85","tel2":"","email":"lucien.riquier@clrassocies.com","adresse":"60, Rue de la MOTTE-PIQUET, Imm. CFC 3è étage Bonanjo – Douala","ville":"Douala"},{"num":185,"nom":"Samira HAMADOU VINDJEDOU","inscription_num":"255 ECP","inscription_date":"21/11/2018","bp":"BP: 3340 Dla","tel1":"690 58 66 00","tel2":"","email":"samira.hamadou@gmail.com","adresse":"Tour ECA SA –Boulevard de la Liberté Akwa Douala","ville":"Douala"},{"num":186,"nom":"SIAGO Alexis","inscription_num":"184 ECP","inscription_date":"30/10/2013","bp":"BP: 5081 Dla","tel1":"677 78 08 18","tel2":"233 43 09 50","email":"siago_alexis@yahoo.fr","adresse":"262 Rue du Pasteur EDOUBE MBENGUE, Douala","ville":"Douala"},{"num":187,"nom":"SIGUE MEILO Brice","inscription_num":"290 ECP","inscription_date":"12/04/2023","bp":"BP: 12061 Dla","tel1":"690 90 01 31","tel2":"","email":"me@bricemeilo.com","adresse":"Bonapriso, Ancien Dépôt Guinness, Rue 2381, Porte 168, Douala","ville":"Douala"},{"num":188,"nom":"Silva TENDIA MUNUZA","inscription_num":"287 ECP","inscription_date":"19/10/2022","bp":"BP: 3994 Dla","tel1":"674 29 00 82","tel2":"","email":"silva.munuza@femocorp.com","adresse":"Imm. La Finale, Rue Joffre, Akwa- Douala","ville":"Douala"},{"num":189,"nom":"SIMO Claude","inscription_num":"104 ECP","inscription_date":"05/01/2007","bp":"BP: 512 Dla","tel1":"233 43 32 74","tel2":"233 42 10 15 699 00 07 74","email":"clsauditconseil@yahoo.fr","adresse":"Imm. KASSAP 9e étage Porte n°1, Douala","ville":"Douala"},{"num":190,"nom":"SIMO FOASSE André","inscription_num":"098 ECP","inscription_date":"12/07/2006","bp":"BP: 6403 Dla","tel1":"677 75 76 18","tel2":"","email":"simofoasseandre@yahoo.com","adresse":"Face Commissariat 2ème arrondissement New Bell, Douala","ville":"Douala"},{"num":191,"nom":"SIMO Kenneth KABA","inscription_num":"212 ECP","inscription_date":"21/07/2015","bp":"BP: 5689 Dla","tel1":"699 23 65 05","tel2":"233 43 24 43","email":"kenneth.simo@pearlconsultants.com","adresse":"Douala, Cameroun\"","ville":"Douala"},{"num":192,"nom":"SIMO MAMO Claudine","inscription_num":"279 ECP","inscription_date":"06/04/2022","bp":"BP: 12544 Dla","tel1":"677 93 34 08","tel2":"","email":"claudine_simo@yahoo.com","adresse":"Tour ECA SA –Boulevard de la Liberté Akwa Douala","ville":"Douala"},{"num":193,"nom":"SOHAING TAYOU André","inscription_num":"203 ECP","inscription_date":"16/07/2014","bp":"BP: 3767 Dla","tel1":"675 29 67 60","tel2":"698 85 12 12","email":"sohaingtayou@yahoo.fr","adresse":"1erétage Imm.DRUGSTORE, Boulevard de la liberté Akwa Douala, 1084","ville":"Douala"},{"num":194,"nom":"SOKOUDJOU SOH Serge Bertrand","inscription_num":"288 ECP","inscription_date":"19/10/2022","bp":"","tel1":"699 54 65 78","tel2":"","email":"sergesoh1@gmail.com","adresse":"Imm. Sapeurs, Akwa-Douala","ville":"Douala"},{"num":195,"nom":"SONTIA Albert Stephan","inscription_num":"247 ECP","inscription_date":"29/01/2018","bp":"BP: 5905 Dla","tel1":"699 87 59 53","tel2":"","email":"albertsontia@yahoo.com","adresse":"Ancient Cinéma Omnisport Bépanda, Douala","ville":"Douala"},{"num":196,"nom":"SONFACK KENFACK CHRISTIAN ULRICH","inscription_num":"320 ECP","inscription_date":"15/05/2025","bp":"BP: 5689 Dla","tel1":"692 33 87 78","tel2":"","email":"usonfack@gmail.com","adresse":"Bonapriso-Douala, Cameroun","ville":"Douala"},{"num":197,"nom":"SONZEU NGONGANG EDGAR CHRISTIAN","inscription_num":"311 ECP","inscription_date":"15/01/2025","bp":"BP: 5708 Dla","tel1":"699 41 82 33","tel2":"","email":"csonzeu@yahoo.fr","adresse":"Yassa Mbanga-Bakoko, Douala","ville":"Douala"},{"num":198,"nom":"SOUN SOUN LUC GEORGES","inscription_num":"304 ECP","inscription_date":"17/04/2024","bp":"BP: 3883 Dla","tel1":"699 88 78 97","tel2":"","email":"lucgeorges.sounsoun@moore-ca.com","adresse":"2è et 4è étage Imm. SCHNEIDER ELECTRIC, Douala","ville":"Douala"},{"num":199,"nom":"SOUBGUI TODJO VALERY","inscription_num":"313 ECP","inscription_date":"14/05/2025","bp":"BP: 451 Dla","tel1":"690 08 92 23","tel2":"","email":"todjov@gmail.com","adresse":"146 Rue 1185 Bonapriso, Douala","ville":"Douala"},{"num":200,"nom":"TAMO Pierre Laurent","inscription_num":"185 ECP","inscription_date":"30/10/2013","bp":"BP: 512 Dla","tel1":"677 93 34 07","tel2":"699 95 40 40","email":"pierretamo@yahoo.fr","adresse":"Rue LABOREX Salle des fêtes AKWA, Douala","ville":"Douala"},{"num":201,"nom":"TCHAGONGOM Marcel","inscription_num":"032 ECP","inscription_date":"15/09/1994","bp":"BP: 3340 Dla","tel1":"677 93 34 01","tel2":"","email":"tchagmarc@hotmail.com","adresse":"Tour ECA SA –Boulevard de la Liberté Akwa Douala","ville":"Douala"},{"num":202,"nom":"TCHAMGOUE SAHA Elie Clotaire","inscription_num":"225 ECP","inscription_date":"14/10/2016","bp":"BP: 2592 Dla","tel1":"233 43 04 10","tel2":"","email":"c.tchamgoue@stexpertisecomptable.com","adresse":"Imm. YAYA BELLO, face Ancien Hôtel le LIDO, Akwa – Douala","ville":"Douala"},{"num":203,"nom":"TCHATE","inscription_num":"157 ECP","inscription_date":"06/12/2012","bp":"BP: 2571 Dla","tel1":"699 68 12 90","tel2":"233 42 32 81","email":"tchateami.cm@gmail.com","adresse":"Rue Jamot, Akwa - Douala","ville":"Douala"},{"num":204,"nom":"TCHEMENI Emmanuel","inscription_num":"141 ECP","inscription_date":"23/05/2011","bp":"BP: 2161 Ydé","tel1":"673 92 39 51","tel2":"","email":"emmanuel.tchemeni@gmail.com","adresse":"Biyemassi Lycée, côté Ecole LES BAMBIS, Yaoundé","ville":"Yaoundé"},{"num":205,"nom":"TCHEUDJOU Hilaire","inscription_num":"216 ECP","inscription_date":"19/11/2015","bp":"BP: 5441 Ydé","tel1":"697 52 77 99","tel2":"","email":"hilaire@cabinet-cht.com","adresse":"Emana Tradex - Nkolbong - Quartier Berlin, Yaoundé","ville":"Yaoundé"},{"num":206,"nom":"TCHIENGANG NJOUYEP Patrick","inscription_num":"221 ECP","inscription_date":"14/07/2016","bp":"BP: 5444 Ydé","tel1":"677 98 15 52","tel2":"699 01 84 02","email":"patchiengang@hotmail.com","adresse":"Vallée Bastos, Rue 1815, Nlongkak - Yaoundé","ville":"Yaoundé"},{"num":207,"nom":"TCHINANG Lionel Eric","inscription_num":"177 ECP","inscription_date":"24/04/2013","bp":"BP: 7428 Ydé","tel1":"698 49 29 50","tel2":"","email":"tchinang@gmail.com","adresse":"Montée Ane Rouge - Yaoundé","ville":"Yaoundé"},{"num":208,"nom":"","inscription_num":"TCHIO NOUBOSSIE","inscription_date":"333 ECP","bp":"01/10/2025","tel1":"","tel2":"690 79 04 47","email":"","adresse":"martialtchio@gmail.com","ville":"Autre"},{"num":209,"nom":"TCHOKOGUE Roger Fernand","inscription_num":"268 ECP","inscription_date":"06/04/2021","bp":"BP: 5812 Dla","tel1":"233 42 67 24 677 61 27 84","tel2":"243 11 15 67","email":"rftglobalconsulting@yahoo.fr","adresse":"Rue du Commandant Fuller – Bonakouamouang, Akwa– Douala","ville":"Douala"},{"num":210,"nom":"TCHOUAGA Lazare","inscription_num":"061 ECP","inscription_date":"05/11/1999","bp":"BP: 3856 Dla","tel1":"233 42 50 14","tel2":"233 42 33 06","email":"lachouaga@yahoo.fr","adresse":"Rue KING Akwa Carrefour Paris Dancing, Imm. Eco-marché, Douala","ville":"Douala"},{"num":211,"nom":"TCHOUAMENI TOUKO Louis Paul","inscription_num":"168 ECP","inscription_date":"06/12/2012","bp":"BP: 2058 Dla","tel1":"677 55 97 34","tel2":"233 42 94 90","email":"louispaultchouameni@yahoo.com","adresse":"Face Hôtel Le Lido Akwa-Douala","ville":"Douala"},{"num":212,"nom":"TCHOUBET Joseph","inscription_num":"023 ECP","inscription_date":"24/03/1992","bp":"BP: 4096 Dla","tel1":"233 43 95 98","tel2":"233 43 11 12","email":"cgmaudit@yahoo.fr","adresse":"Imm. SOCAR entrée derrière Douala Stock Exchange-Douala","ville":"Douala"},{"num":213,"nom":"TEGHA DOMINIC MBAH","inscription_num":"328 ECP","inscription_date":"02/06/2025","bp":"BP: 9323 Dla","tel1":"670 70 02 30","tel2":"","email":"dominic.mbah@gmail.com","adresse":"Bonabéri, Douala-Cameroun","ville":"Douala"},{"num":214,"nom":"TEINCHE SIMO Valery","inscription_num":"214 ECP","inscription_date":"19/11/2015","bp":"BP: 12622 Dla","tel1":"653 20 35 84","tel2":"243 61 32 93","email":"valerysimo@hotmail.com","adresse":"Rue KOLOKO Bonapriso Douala","ville":"Douala"},{"num":215,"nom":"TEKUM TANGI Eric","inscription_num":"334 ECP","inscription_date":"01/10/2025","bp":"BP: 4745 Dla","tel1":"677 61 46 48","tel2":"","email":"tekumtangi@yahoo.com","adresse":"1479 Av Douala Manga Bell, vers Kayo Elie, Douala","ville":"Douala"},{"num":216,"nom":"TIENTA Côme","inscription_num":"035 ECP","inscription_date":"04/05/1995","bp":"BP: 5689 Dla","tel1":"233 43 24 43 233 43 24 45","tel2":"233 42 86 09","email":"come.tienta@cotandpartners.fr","adresse":"Bonanjo, derrière l'Inspection du travail, Douala","ville":"Douala"},{"num":217,"nom":"TINA POBOU Richard","inscription_num":"239 ECP","inscription_date":"16/06/2017","bp":"BP: 8746 Dla","tel1":"696 16 67 18","tel2":"","email":"richard.tinaecs@yahoo.fr","adresse":"Deido (Bessengue Gare R.), Douala","ville":"Douala"},{"num":218,"nom":"TOUDJUI POUANSY Chrétien","inscription_num":"021 ECP","inscription_date":"24/03/1992","bp":"BP: 15223 Dla","tel1":"233 42 21 03 233 42 21 05","tel2":"233 42 22 20","email":"ctoudjui@yahoo.fr","adresse":"Imm. SOCAR – entrée C – 5è étage Akwa –Douala","ville":"Douala"},{"num":219,"nom":"TOUKAM Emmanuel","inscription_num":"122 ECP","inscription_date":"04/09/2008","bp":"BP: 2592 Bfsam","tel1":"233 44 60 79","tel2":"","email":"cabinettema@yahoo.fr","adresse":"Carrefour Total-Route Foumbot, Bafoussam","ville":"Bafoussam"},{"num":220,"nom":"VUTUMU Aloysius","inscription_num":"150 ECP","inscription_date":"16/05/2012","bp":"BP: 3109 Dla","tel1":"675 87 15 46","tel2":"","email":"vutumu.a@vtma-cm.com","adresse":"1390 Rue Sylvanie, Akwa-Douala","ville":"Douala"},{"num":221,"nom":"WAFEU NENKAM Achille","inscription_num":"260 ECP","inscription_date":"17/09/2019","bp":"BP: 5393 Dla","tel1":"695 05 95 97","tel2":"","email":"awafeu@deloitte.com","adresse":"Deloitte&Touche, Imm. CNPS 8eetage face Province du Littoral, Douala","ville":"Douala"},{"num":222,"nom":"WAFO Jean Paul","inscription_num":"257 ECP","inscription_date":"11/01/2019","bp":"BP: 3098 Dla","tel1":"650 75 87 06","tel2":"","email":"jeanpaulwafo@yahoo.fr","adresse":"Face Pharmacie La jouvence Akwa- Douala","ville":"Douala"},{"num":223,"nom":"WAHA Jean Pierre","inscription_num":"201 ECP","inscription_date":"15/04/2014","bp":"BP: 12814 Dla","tel1":"697 43 13 11","tel2":"677 60 44 28","email":"jpwaha@yahoo.fr","adresse":"Imm. face Equipement (2eétage) Bd AHMADOU AHIDJO Akwa– Douala","ville":"Douala"},{"num":224,"nom":"WANDA Brigitte épse VEILLET","inscription_num":"302 ECP","inscription_date":"17/01/2024","bp":"BP: 8475 Dla","tel1":"675 01 27 71","tel2":"699 88 09 12","email":"bveillet@hotmail.fr","adresse":"Ndogbong-Zacheman, Douala- Cameroun","ville":"Douala"},{"num":225,"nom":"WANSEK Louis","inscription_num":"036 ECP","inscription_date":"04/05/1995","bp":"BP: 320 Bgté","tel1":"233 42 42 53","tel2":"233 42 97 93","email":"louismariewansek@yahoo.fr","adresse":"Bangangté, Cameroun","ville":"Bangangté"},{"num":226,"nom":"WANSSY Nathalie","inscription_num":"149 ECP","inscription_date":"16/05/2012","bp":"BP: 3121 Dla","tel1":"691 45 65 98","tel2":"","email":"n.wanssy@gmail.com","adresse":"Rue SOPPO PRISO, Imm. carré d’or Bonapriso-Douala","ville":"Douala"},{"num":227,"nom":"WANSSY Pierre","inscription_num":"055 ECP","inscription_date":"19/06/1998","bp":"BP: 3121 Dla","tel1":"233 42 78 22","tel2":"233 42 69 51","email":"cabwanssy@yahoo.fr","adresse":"Rue SOPPO PRISO, Imm. Carré d’Or Bonapriso – Douala","ville":"Douala"},{"num":228,"nom":"WATAT LOVET WATAT","inscription_num":"148 ECP","inscription_date":"16/05/2012","bp":"BP: 5393 Dla","tel1":"696 29 92 86 679 52 38 19","tel2":"233 43 64 36 233 42 55 59","email":"lwatat@deloitte.com","adresse":"Imm. CNPS 8eétage face Province du Littoral, Douala","ville":"Douala"},{"num":229,"nom":"WOKMENI David","inscription_num":"159 ECP","inscription_date":"06/12/2012","bp":"BP: 10158 Ydé","tel1":"699 80 80 44","tel2":"222 31 79 96","email":"davidwokmeni@yahoo.fr","adresse":"Biyemassi Lycée, à côté Ecole LES BAMBIS, Yaoundé","ville":"Yaoundé"},{"num":230,"nom":"YAKUM FESTUS SHUTANG","inscription_num":"319 ECP","inscription_date":"14/05/2025","bp":"","tel1":"675 32 67 38","tel2":"","email":"yakumfestus@gmail.com","adresse":"PECAR Building, Château d'Eau, Bonabéri-Douala, Cameroun","ville":"Douala"},{"num":231,"nom":"YAMTCHEU Victor","inscription_num":"181 ECP","inscription_date":"31/07/2013","bp":"BP: 5812 Dla","tel1":"243 11 15 67","tel2":"233 42 67 24","email":"rftglobalconsulting@yahoo.fr","adresse":"Rue du Commandant Fuller Bonakouamouang Akwa– Douala","ville":"Douala"},{"num":232,"nom":"YETNA Alexandre Rodrigue","inscription_num":"284 ECP","inscription_date":"19/10/2022","bp":"BP: 5862 Dla","tel1":"657 76 02 78","tel2":"+33 6 60 98 78 09","email":"ayetna@cabinet-2al.com","adresse":"Sis à Palais DIKA Akwa - Douala","ville":"Douala"},{"num":233,"nom":"YIMGNIA Crispin","inscription_num":"041 ECP","inscription_date":"25/10/1996","bp":"BP: 3203 Dla","tel1":"233 43 12 15","tel2":"233 42 74 49","email":"crisyimgnia@yahoo.fr","adresse":"640, Avenue KING Akwa – Douala","ville":"Douala"},{"num":234,"nom":"YOGBAK André","inscription_num":"246 ECP","inscription_date":"29/01/2018","bp":"BP: 5737 Dla","tel1":"699 41 73 36","tel2":"","email":"ayogbak@yahoo.fr","adresse":"Carrefour Haute Tension BEEDI, Douala","ville":"Douala"},{"num":235,"nom":"YONBANG Emmanuel","inscription_num":"172 ECP","inscription_date":"06/12/2012","bp":"BP: 2569 Dla","tel1":"674 44 12 40","tel2":"696 22 98 67","email":"cabinetyonbang@gmail.com","adresse":"Carrefour Hôtel des Roses, Allée Dpt Biologique Sarl, Bali - Douala","ville":"Douala"},{"num":236,"nom":"YOUBISSI Sonia","inscription_num":"273 ECP","inscription_date":"10/06/2021","bp":"BP: 4235 Dla","tel1":"699 87 89 03","tel2":"","email":"soniayoubissi@gmail.com","adresse":"Rue BEBEY ELAMA Akwa - Douala","ville":"Douala"},{"num":237,"nom":"ZEPOU Antony- Steel","inscription_num":"262 ECP","inscription_date":"17/09/2019","bp":"BP: 8090 Dla","tel1":"699 32 50 39","tel2":"","email":"antony.zepou@zsmart.fr","adresse":"458 Rue Douala MANGA Bell, Bali - Douala","ville":"Douala"},{"num":238,"nom":"ZOUYANE Rosalie","inscription_num":"250 ECP","inscription_date":"14/06/2018","bp":"BP: 1071 Dla","tel1":"699 31 14 29","tel2":"","email":"Is2econtact@gmail.com","adresse":"Imm. Pharmacie de Logpom et Clinique CEDRE 2e étage, Douala","ville":"Douala"}],"societes":[{"num":1,"nom":"ACN & CO","inscription_num":"048 SEC","inscription_date":"04/05/2017","bp":"BP: 183 Buéa","tel1":"676 54 87 77","tel2":"","email":"cawungjia@acncoaccountants.com","adresse":"MAHAN House Molyko - 1st Floor, Buéa","ville":"Buéa"},{"num":2,"nom":"AUDIT DE FINANCE & DE GESTION \"AFG GROUP\" SARL","inscription_num":"069 SEC","inscription_date":"17/07/2024","bp":"BP: 13254 Dla","tel1":"699 65 23 31","tel2":"699 65 23 31","email":"afg_group@yahoo.com","adresse":"Douala, Cameroun","ville":"Douala"},{"num":3,"nom":"AFRIQ BRAIN CONSULTING LTD","inscription_num":"065 SEC","inscription_date":"12/06/2024","bp":"BP: 1356 Dla","tel1":"679 74 57 91","tel2":"691 35 83 23","email":"info@afriqbrain.com","adresse":"FIGEC Building, 3rd floor, opposite former Douala 5 council, Douala","ville":"Douala"},{"num":4,"nom":"AFRICAN CONSULTING ENTREPRISE (ACE)","inscription_num":"044 SEC","inscription_date":"15/04/2016","bp":"BP: 2439 Dla","tel1":"695 06 98 13","tel2":"654 30 71 91","email":"baoace@yahoo.fr","adresse":"86, Boulevard de la liberté, Imm. SOCAR, Entrée C, Douala","ville":"Douala"},{"num":5,"nom":"AFRIQUE AUDIT CONSEIL (AAC)","inscription_num":"008 SEC","inscription_date":"22/01/1999","bp":"BP: 15223 Dla","tel1":"233 42 21 03","tel2":"233 42 22 20","email":"contact@aacbti.com","adresse":"Imm. SOCAR, 5è étage Entrée C Akwa-Douala","ville":"Douala"},{"num":6,"nom":"AFRICAINE D'EXPERTISE COMPTABLE (AEC)","inscription_num":"063 SEC","inscription_date":"11/10/2023","bp":"BP: 512 Dla","tel1":"677 93 34 07","tel2":"699 95 40 40","email":"pierre.tamo@aec-cm.com","adresse":"Rue LOBOREX, Douala","ville":"Douala"},{"num":7,"nom":"AGEFO","inscription_num":"029 SEC","inscription_date":"08/03/2010","bp":"BP: 4500 Ydé","tel1":"222 21 35 73","tel2":"222 21 35 73","email":"agefocam@yahoo.fr","adresse":"Imm. Baden Baden face Nziko-Yaoundé","ville":"Yaoundé"},{"num":8,"nom":"ARC-AUDIT & CONSULTING","inscription_num":"040 SEC","inscription_date":"27/03/2014","bp":"BP: 6297 Ydé","tel1":"699 90 97 59","tel2":"676 91 92 92","email":"arconseils@yahoo.fr","adresse":"1007, Rue Marc Vivien Foé, Omnisport-Yaoundé","ville":"Yaoundé"},{"num":9,"nom":"AREAD CONSULTING","inscription_num":"037 SEC","inscription_date":"13/09/2013","bp":"BP: 8539 Dla","tel1":"233 41 30 66","tel2":"233 43 67 13","email":"areadconsulting@yahoo.com","adresse":"Yassa, Entrée Chirac, Douala","ville":"Douala"},{"num":10,"nom":"AUDIREX","inscription_num":"004 SEC","inscription_date":"21/02/1997","bp":"BP: 12867 Dla","tel1":"233 42 89 54","tel2":"233 42 40 41","email":"audirexnet@yahoo.com","adresse":"Imm. Hogmeni à Bali-Douala","ville":"Douala"},{"num":11,"nom":"AUDIT & FINANCIAL CONSULTANTS","inscription_num":"038 SEC","inscription_date":"03/02/2014","bp":"BP: 8475 Dla","tel1":"675 01 27 71","tel2":"233 41 93 95","email":"njc.calvin@gmail.com","adresse":"Ndogbong-Zacheman, Douala","ville":"Douala"},{"num":12,"nom":"AUDIT CONSULT PLUS","inscription_num":"053 SEC","inscription_date":"17/09/2019","bp":"BP: 5701 Dla","tel1":"697 81 00 99","tel2":"","email":"amang@hlbacp.com","adresse":"1149, boulevard de République, Imm. CEDAM, 6è étage Douala","ville":"Douala"},{"num":13,"nom":"AUDIT, EXPERTISE COMPTABLE, COMMISSARIAT AUX COMPTES CONSEIL (AECC)","inscription_num":"020 SEC","inscription_date":"04/01/2007","bp":"BP: 1365 Dla","tel1":"699 68 26 95","tel2":"233 42 39 16","email":"cabinetaecc@yahoo.fr","adresse":"1090, Rue du Tribunal à Bonanjo 1er étage Imm. SoppoPriso–Douala","ville":"Douala"},{"num":14,"nom":"AUDITEC – FOIRIER CONSULTING","inscription_num":"026 SEC","inscription_date":"18/01/2010","bp":"BP: 12134 Dla","tel1":"233 42 04 34","tel2":"233 42 48 77","email":"info@auditec_foirier.com","adresse":"Rue 1215, Bonapriso, lieu-dit Hydrocarbures, Douala","ville":"Douala"},{"num":15,"nom":"AUDITICIA SARL","inscription_num":"041 SEC","inscription_date":"22/01/2015","bp":"BP: 1121 Dla","tel1":"676 02 26 26","tel2":"","email":"auditicia@auditicia.com","adresse":"Face Imm. Batoula, 240, 1er étage, Rue King Akwa-Douala","ville":"Douala"},{"num":16,"nom":"AXYS","inscription_num":"023 SEC","inscription_date":"27/03/2009","bp":"BP: 6137 Ydé","tel1":"222 21 09 41","tel2":"699 95 18 18","email":"axysaudit@axysaudit.com","adresse":"Derrière l'usine à Bastos –Yaoundé","ville":"Yaoundé"},{"num":17,"nom":"BEKOLO & PARTNERS","inscription_num":"025 SEC","inscription_date":"18/01/2010","bp":"BP: 5669 Dla","tel1":"233 43 99 39","tel2":"233 43 78 94","email":"Bekolopartners_bp@yahoo.fr","adresse":"60, Rue de la MOTTE-PIQUET, Imm. CFC 3è étage Bonanjo–Douala","ville":"Douala"},{"num":18,"nom":"CABINET PIERRE WANSSY ET ASSOCIES","inscription_num":"033 SEC","inscription_date":"29/09/2011","bp":"BP: 3121 Dla","tel1":"691 45 65 98","tel2":"233 42 78 22","email":"cabwanssy@yahoo.fr","adresse":"Rue SOPPO PRISO, Imm. carré d'or, Bonapriso-Douala","ville":"Douala"},{"num":19,"nom":"CADEX CONSEILS SARL","inscription_num":"060 SEC","inscription_date":"12/04/2023","bp":"BP: 5081 Dla","tel1":"677 78 08 18","tel2":"","email":"cadexconseilssarl@yahoo.com","adresse":"262 Rue du Pasteur EDOUBE MBENGUE, Douala","ville":"Douala"},{"num":20,"nom":"CAEAC SARL","inscription_num":"032 SEC","inscription_date":"10/08/2010","bp":"BP: 3223 Dla","tel1":"233 42 16 98","tel2":"670 87 07 26","email":"caeac-sarl@yahoo.fr","adresse":"32, Rue Bebey EYIDI Akwa–Douala","ville":"Douala"},{"num":21,"nom":"CAFEX SARL","inscription_num":"049 SEC","inscription_date":"16/06/2017","bp":"BP: 2513 Ydé","tel1":"656 27 17 53","tel2":"650 56 96 20","email":"cafex_cm@yahoo.fr","adresse":"Nlongkak derrière OAPI, Rue Ceper (1036), Yaoundé","ville":"Yaoundé"},{"num":22,"nom":"CAMEROUN AUDIT CONSEIL (CAC)","inscription_num":"007 SEC","inscription_date":"23/10/1998","bp":"BP: 443 Dla","tel1":"233 43 01 30","tel2":"233 43 01 06","email":"cacinternational@cac-international.com","adresse":"942 Rue Njo Njo, Imm. le 942, 5è étage, Bonapriso–Douala","ville":"Douala"},{"num":23,"nom":"CHENWI & ASSOCIATES","inscription_num":"054 SEC","inscription_date":"26/03/2020","bp":"BP: 952 Dla","tel1":"674 06 48 16","tel2":"694 53 55 16","email":"info@chenwi-associates.com","adresse":"301, Résidence le FIGARO derrière Tradex Bonamoussadi-Douala","ville":"Douala"},{"num":24,"nom":"CLS AUDIT CONSEIL","inscription_num":"024 SEC","inscription_date":"27/03/2009","bp":"BP: 5269 Dla","tel1":"233 43 32 74","tel2":"699 00 07 74","email":"contact@clsauditconseil.com","adresse":"Imm. KASSAP 9è étage Porte n°1-Douala","ville":"Douala"},{"num":25,"nom":"COMPTABILITE, GESTION ET METHODES (CGM)","inscription_num":"012 SEC","inscription_date":"12/12/2000","bp":"BP: 4096 Dla","tel1":"233 43 95 98","tel2":"233 43 11 12","email":"cgmaudit@yahoo.fr","adresse":"Imm. SOCAR – Derrière DSX Akwa-Douala","ville":"Douala"},{"num":26,"nom":"DELOITTE & TOUCHE","inscription_num":"001 SEC","inscription_date":"22/09/1995","bp":"BP: 5393 Dla","tel1":"233 42 55 59","tel2":"233 42 55 69","email":"nmouendi@deloitte.com","adresse":"Imm. CNPS, 8è étage face Province du Littoral-Douala","ville":"Douala"},{"num":27,"nom":"ECA SA","inscription_num":"005 SEC","inscription_date":"21/02/1997","bp":"BP: 3340 Dla","tel1":"233 42 51 09","tel2":"233 42 94 50","email":"info@ecaconseils.com","adresse":"Tour ECA SA Boulevard de la Liberté Akwa-Douala","ville":"Douala"},{"num":28,"nom":"EMPIRE EXPERTISE.Cm SARL","inscription_num":"067 SEC","inscription_date":"12/06/2024","bp":"","tel1":"698 80 01 40","tel2":"","email":"guyrostandchoumessi@yahoo.fr","adresse":"Mini Prix-Bastos, Yaoundé","ville":"Yaoundé"},{"num":29,"nom":"ERNST & YOUNG CAMEROON AUDIT SA","inscription_num":"070 SEC","inscription_date":"15/01/2025","bp":"BP: 4120 Dla","tel1":"695 49 63 46","tel2":"","email":"eycmr@cm.ey.com","adresse":"Tour Ernst & Young, Rue Dubois de Saligny, Akwa-Douala","ville":"Douala"},{"num":30,"nom":"EXCI-MAA SARL","inscription_num":"059 SEC","inscription_date":"26/01/2023","bp":"BP: 2606 Dla","tel1":"696 19 93 37","tel2":"","email":"pkemeni@excimaa.ca","adresse":"Bali, Imm. DHL, 4è étage, Douala","ville":"Douala"},{"num":31,"nom":"EXPERTS-MAC CAMEROUN","inscription_num":"051 SEC","inscription_date":"11/01/2019","bp":"BP: 12622 Dla","tel1":"243 61 32 93","tel2":"","email":"direction.emac@experts_mac.com","adresse":"Rue KOLOKO Bonapriso-Douala","ville":"Douala"},{"num":32,"nom":"FEZE HUBERT & ASSOCIES","inscription_num":"021 SEC","inscription_date":"04/01/2007","bp":"BP: 1225 Ydé","tel1":"699 94 42 01","tel2":"696 01 02 45","email":"hubert.feze@wanadoo.fr","adresse":"A la descente de SAAR ASSURANCES - Yaoundé","ville":"Yaoundé"},{"num":33,"nom":"FICADEX","inscription_num":"031 SEC","inscription_date":"09/04/2010","bp":"BP: 3015 Dla","tel1":"233 43 67 93","tel2":"233 43 67 93","email":"ficadexren@gmail.com","adresse":"Imm. Grand Palace, 4è étage, Akwa-Douala","ville":"Douala"},{"num":34,"nom":"FIDEXCA CONSULTING SARL","inscription_num":"046 SEC","inscription_date":"10/02/2017","bp":"BP: 5363 Dla","tel1":"677 78 85 68","tel2":"693 35 67 26","email":"fidexcaconsultingsarl@gmail.com","adresse":"1er étage, Imm. derrière Pharmacie du Centre, Akwa-Douala","ville":"Douala"},{"num":35,"nom":"FIDUCIAIRE D'AUDIT D'EXPERTISE COMPTABLE ET DE CONSEILS SARL","inscription_num":"068 SEC","inscription_date":"12/06/2024","bp":"BP: 12481 Ydé","tel1":"699 45 06 40","tel2":"699 78 44 48","email":"fida_conseil@yahoo.fr","adresse":"Imm. LAMAT, 1er étage, face SGC Omnisports, Avenue FOE, Yaoundé","ville":"Yaoundé"},{"num":36,"nom":"FIDIT CONSEIL","inscription_num":"006 SEC","inscription_date":"30/04/1998","bp":"BP: 4568 Dla","tel1":"233 47 56 57","tel2":"233 47 56 59","email":"fiditconseil@yahoo.fr","adresse":"Denver Boulevard, Bonamoussadi – Douala","ville":"Douala"},{"num":37,"nom":"FIDUCIAIRE AUDIT AFRIQUE (FAA)","inscription_num":"010 SEC","inscription_date":"22/01/1999","bp":"BP: 3203 Dla","tel1":"233 43 08 75","tel2":"233 42 74 49","email":"crisyimgnia@yahoo.fr","adresse":"640, Avenue KING AKWA, Douala","ville":"Douala"},{"num":38,"nom":"FIDUCIAIRE AUDIT CONSEIL (FIDACO)","inscription_num":"015 SEC","inscription_date":"09/08/2004","bp":"BP: 4971 Ydé","tel1":"677 52 58 70","tel2":"655 54 39 64","email":"fidaco.cam@gmail.com","adresse":"Avenue Germaine Essos-Descente Hôpital de la CNPS Rue 1271, Yaoundé","ville":"Yaoundé"},{"num":39,"nom":"FIDUCIAIRE D'AFRIQUE CENTRALE (FIDAC)","inscription_num":"035 SEC","inscription_date":"31/05/2012","bp":"BP: 12110 Dla","tel1":"699 93 95 99","tel2":"233 43 15 19","email":"fidac@fidac_ac.com","adresse":"Carrefour Direction CAMWATER Bonanjo – Douala","ville":"Douala"},{"num":40,"nom":"FIDUCIAIRE DE GESTION, DE CONSEIL ET D'AUDIT (FIGESCOA)","inscription_num":"047 SEC","inscription_date":"04/05/2017","bp":"BP: 12038 Dla","tel1":"677 76 43 06","tel2":"699 74 09 23","email":"figescoa@gmail.com","adresse":"Imm. NKAKE Fils, 3è étage Bessengue, Boulevard de la République, Douala","ville":"Douala"},{"num":41,"nom":"FORVIS MAZARS CAMEROUN SA","inscription_num":"017 SEC","inscription_date":"31/08/2006","bp":"BP: 3791 Dla","tel1":"233 42 42 47","tel2":"233 42 91 70","email":"infos@mazars.cm","adresse":"1er, 2è et 3è étage, Imm. ancien Amacam, Akwa-Douala","ville":"Douala"},{"num":42,"nom":"GAP CONSULT","inscription_num":"030 SEC","inscription_date":"08/03/2010","bp":"BP: 6805 Dla","tel1":"233 43 38 79","tel2":"233 42 11 78","email":"gap@gapconsultcm.com","adresse":"Imm. Espace Maison 2è étage 1154 Av. AHMADOU AHIDJO, Akwa-Douala","ville":"Douala"},{"num":43,"nom":"GLOBAL CONSULTING","inscription_num":"036 SEC","inscription_date":"26/06/2013","bp":"BP: 5734 Dla","tel1":"675 85 51 74","tel2":"","email":"rftglobalconsulting@yahoo.fr","adresse":"1066, Rue Clémenceau, Bonanjo-Douala","ville":"Douala"},{"num":44,"nom":"GRANT THORNTON AUDIT ET CONSEILS SA","inscription_num":"061 SEC","inscription_date":"12/04/2023","bp":"","tel1":"699 79 40 05","tel2":"","email":"ghislain.nyoung@cm.gt.com","adresse":"19 Rue DIKOUME BELL, 2è étage Imm. face Hôtel Solidarité, Bali-Douala","ville":"Douala"},{"num":45,"nom":"GROUPE K & Cie","inscription_num":"002 SEC","inscription_date":"23/08/1996","bp":"BP: 2007 Dla","tel1":"233 42 42 53","tel2":"233 42 97 93","email":"groupek_cie@yahoo.fr","adresse":"N° 558, Rue des Ecoles, Akwa - Douala","ville":"Douala"},{"num":46,"nom":"INSIGHT GESTION SARL","inscription_num":"034 SEC","inscription_date":"16/05/2012","bp":"BP: 185 Ydé","tel1":"222 22 17 14","tel2":"222 23 30 08","email":"ambassacig@yahoo.fr","adresse":"Imm. de la Procure au-dessus de la librairie St Paul, Yaoundé","ville":"Yaoundé"},{"num":47,"nom":"JPN AUDIT & CONSEIL SARL","inscription_num":"039 SEC","inscription_date":"03/02/2014","bp":"BP: 15366 Dla","tel1":"694 44 07 77","tel2":"233 42 43 95","email":"jpnzouatom@jpnauditetconseil.com","adresse":"Imm. abritant l'Hôtel Beauséjour, porte 218, Akwa-Douala","ville":"Douala"},{"num":48,"nom":"K AUDIT FIRM & PARTNERS \"KAF SARL\"","inscription_num":"058 SEC","inscription_date":"12/07/2022","bp":"BP: 138 Dla","tel1":"696 09 15 50","tel2":"","email":"kauditfirm1@gmail.com","adresse":"Imm. Kwamegni, 976 Boulevard de Réunification Bessengue, Douala","ville":"Douala"},{"num":49,"nom":"KPMG AFRIQUE CENTRALE","inscription_num":"019 SEC","inscription_date":"31/08/2006","bp":"BP: 5563 Dla","tel1":"699 30 15 05","tel2":"","email":"ondzana@kpmg.cm","adresse":"5è étage Imm. Grassfield, 620, Rue du Gouverneur, Bonanjo-Douala","ville":"Douala"},{"num":50,"nom":"LUCAS ET ASSOCIES SARL","inscription_num":"064 SEC","inscription_date":"17/04/2024","bp":"BP: 2798 Dla","tel1":"697 81 00 99","tel2":"697 51 94 95","email":"lucas.nguimbous@fullbusi.com","adresse":"Derrière Belavie Ndokoti, Douala","ville":"Douala"},{"num":51,"nom":"MBM ADDED VALUE","inscription_num":"055 SEC","inscription_date":"10/06/2021","bp":"BP: 3767 Dla","tel1":"233 43 28 61","tel2":"671 95 72 81","email":"infos@mbmaddedvalue.com","adresse":"1er étage Imm. Drugstore, boulevard de la liberté Akwa-Douala","ville":"Douala"},{"num":52,"nom":"MFCA & ASSOCIATES LTD","inscription_num":"057 SEC","inscription_date":"21/12/2021","bp":"BP: 17665 Dla","tel1":"677 50 58 89","tel2":"","email":"mfca@fomicgroup.cm","adresse":"Imm. FOMIC POLYTECHNIC, entrée Pilote Bonabéri-Douala","ville":"Douala"},{"num":53,"nom":"MOORE STEPHENS CA","inscription_num":"052 SEC","inscription_date":"11/01/2019","bp":"BP: 3883 Dla","tel1":"699 85 05 94","tel2":"","email":"robert.nken@moore-ca.com","adresse":"2è et 4è étage Imm. SCHNEIDER ELECTRIC, Douala","ville":"Douala"},{"num":54,"nom":"NEWKO AUDIT","inscription_num":"043 SEC","inscription_date":"15/04/2016","bp":"BP: 1230 Dla","tel1":"699 62 68 79","tel2":"233 42 99 44","email":"info@newko-cm.com","adresse":"Imm. NEWKO, 389, Rue 1239 (rue Toyota) Bonapriso-Douala","ville":"Douala"},{"num":55,"nom":"OKALLA AHANDA & ASSOCIES","inscription_num":"013 SEC","inscription_date":"12/12/2000","bp":"BP: 12628 Dla","tel1":"233 42 78 87","tel2":"233 42 83 15","email":"oaadla@okalla-ahanda.com","adresse":"Angle Rue Bouée de LaPeyrère et Prince de Galles Akwa –Douala","ville":"Douala"},{"num":56,"nom":"PECUNIA CONSULTANTS SARL","inscription_num":"071 SEC","inscription_date":"19/03/2025","bp":"BP: 1071 Dla","tel1":"699 31 14 29","tel2":"","email":"pecunia.consultants@outlook.com","adresse":"Douala, Cameroun","ville":"Douala"},{"num":57,"nom":"PRICE WATERHOUSE COOPERS","inscription_num":"011 SEC","inscription_date":"03/05/1999","bp":"BP: 5689 Dla","tel1":"677 50 03 72","tel2":"233 42 86 09","email":"lawrence.abunaw@pwc.com","adresse":"PWC: Imm. CNPS, Bonanjo - Douala","ville":"Douala"},{"num":58,"nom":"RIQUIER & ASSOCIES SARL","inscription_num":"072 SEC","inscription_date":"19/03/2025","bp":"","tel1":"695 99 02 85","tel2":"","email":"lucien.riquier@clrassocies.com","adresse":"Rue de la Motte Piquet Bonanjo-Douala, Cameroun","ville":"Douala"},{"num":59,"nom":"RODEC CONSEILS CAMEROUN SARL","inscription_num":"073 SEC","inscription_date":"14/05/2025","bp":"","tel1":"691 76 82 85","tel2":"696 46 65 16","email":"rodrigue.bodo@rodecconseils.com","adresse":"5è étage, Elite Offices Building Akwa-Douala, Cameroun","ville":"Douala"},{"num":60,"nom":"SEACA","inscription_num":"016 SEC","inscription_date":"30/07/2004","bp":"BP: 70 Dla","tel1":"233 42 40 45","tel2":"","email":"","adresse":"40, Rue Quillien 2° étage Imm. NGUETCH face JVC, Akwa-Douala","ville":"Douala"},{"num":61,"nom":"STRATEGIKONSEIL","inscription_num":"062 SEC","inscription_date":"12/04/2023","bp":"BP: 8746 Dla","tel1":"696 16 67 18","tel2":"","email":"cameroon@strategikonseil.com","adresse":"Deido (Bessengue Gare R.), Douala","ville":"Douala"},{"num":62,"nom":"UHY BBI ADVISORY & AUDIT","inscription_num":"056 SEC","inscription_date":"21/12/2021","bp":"BP: 16256 Ydé","tel1":"697 54 60 99","tel2":"","email":"isaac.bela@uhy-bbi.com","adresse":"Imm. CCA BANK 3è étage porte Centre Commercial ABBIA, Yaoundé","ville":"Yaoundé"},{"num":63,"nom":"UNIVERSAL CONSULTING","inscription_num":"022 SEC","inscription_date":"27/03/2009","bp":"BP: 1905 Dla","tel1":"233 42 10 42","tel2":"233 42 02 58","email":"info@universalconsulting2005.com","adresse":"306, Rue Roi Albert Imm. ABANE Akwa à côté de Alios finance –Douala","ville":"Douala"},{"num":64,"nom":"XPA AUDIT SARL","inscription_num":"050 SEC","inscription_date":"14/06/2018","bp":"BP: 2665 Dla","tel1":"233 42 54 13","tel2":"699 91 48 57","email":"cabinet.xpacameroun@gmail.com","adresse":"2è étage, Imm. Le Cauris, Rue Alfred Saker, Akwa-Douala","ville":"Douala"},{"num":65,"nom":"ZSM_AUDIT & ADVISORY SARL","inscription_num":"066 SEC","inscription_date":"12/06/2024","bp":"BP: 8090 Dla","tel1":"233 43 57 90","tel2":"699 32 50 39","email":"antony.zepou@zsmart.fr","adresse":"341, Rue Mandessi Bell, Bali, Douala","ville":"Douala"}],"salaries":[{"num":1,"nom":"AGEN TEGWI Racheal","inscription_num":"011 ECNP","inscription_date":"12/04/2023","bp":"","tel1":"653 05 10 30","tel2":"","email":"mbahgwei@yahoo.com","adresse":"CITI BANK CAMEROON SA","ville":"Autre"},{"num":2,"nom":"ALUNGE NNANGSOPE Gayshan Dione","inscription_num":"014 ECNP","inscription_date":"12/04/2023","bp":"","tel1":"670 20 73 77","tel2":"","email":"gayshandione@gmail.com","adresse":"KPMG AFRIQUE CENTRALE","ville":"Autre"},{"num":3,"nom":"BATCHANZI WANDJI Charlie","inscription_num":"023 ECNP","inscription_date":"11/10/2023","bp":"","tel1":"677 78 61 14","tel2":"","email":"charlie.bwandji@gmail.com","adresse":"DC Trading LTD, Yaoundé","ville":"Yaoundé"},{"num":4,"nom":"CHE BIH Sylviliana","inscription_num":"016 ECNP","inscription_date":"12/07/2023","bp":"","tel1":"678 78 20 39","tel2":"","email":"sylvijes@yahoo.com","adresse":"MUGFI PLC","ville":"Autre"},{"num":5,"nom":"CHO NDIFOR Cornelius","inscription_num":"013 ECNP","inscription_date":"12/04/2023","bp":"","tel1":"697 92 70 17","tel2":"","email":"chondifor@yahoo.com","adresse":"UNITED BANK FOR AFRICA","ville":"Autre"},{"num":6,"nom":"DJOKO DJOUKUIMO PEHA Stéphane","inscription_num":"010 ECNP","inscription_date":"07/12/2022","bp":"BP: 5089 Dla","tel1":"+12027169192","tel2":"","email":"peha2005@yahoo.fr","adresse":"WANSLU LTD, Carrefour Idéal, Akwa-Douala","ville":"Douala"},{"num":7,"nom":"EGBE Rose MBI Epse OJONG","inscription_num":"020 ECNP","inscription_date":"12/07/2023","bp":"","tel1":"673 09 48 14","tel2":"","email":"ojongrose64@gmail.com","adresse":"CITIBANK Cameroon SA","ville":"Autre"},{"num":8,"nom":"KENFACK KENBOU DAVID","inscription_num":"","inscription_date":"02092 E9C ENCPN","bp":"P","tel1":"14/1045//0250/2250 2","tel2":"5","email":"BP:B 4P3:5 4 Y35d éY dé","adresse":"","ville":"Autre"},{"num":9,"nom":"KIDZERU John Kila","inscription_num":"015 ECNP","inscription_date":"12/04/2023","bp":"","tel1":"677 19 13 87","tel2":"","email":"kilajohn@yahoo.com","adresse":"BEAC","ville":"Autre"},{"num":10,"nom":"KONA Priscille","inscription_num":"021 ECNP","inscription_date":"12/07/2023","bp":"","tel1":"654 30 05 54","tel2":"","email":"konapriscille@gmail.com","adresse":"GULFCAM SAS","ville":"Autre"},{"num":11,"nom":"KUIYA LAJOIE KRYSTEL","inscription_num":"026 ECNP","inscription_date":"22/11/2023","bp":"BP: 2071 Dla","tel1":"+1 (514) 632- 2145","tel2":"","email":"kryslajoie@yahoo.fr","adresse":"PRICEWATERHOUSECOOPERS LLP Canada","ville":"Douala"},{"num":12,"nom":"KUIYA LAJOIE SERGE","inscription_num":"027 ECNP","inscription_date":"22/11/2023","bp":"BP: 2071 Dla","tel1":"677 70 17 50","tel2":"","email":"serlajoie@yahoo.fr","adresse":"UNIVERSITE OTTAWA/Canada","ville":"Douala"},{"num":13,"nom":"MAFENI MASE Carl Salik","inscription_num":"019 ECNP","inscription_date":"12/07/2023","bp":"","tel1":"677 55 07 99","tel2":"","email":"carl.mafeni@mtn.com","adresse":"MTN Cameroon","ville":"Autre"},{"num":14,"nom":"MBENG BUO Bernard","inscription_num":"018 ECNP","inscription_date":"12/07/2023","bp":"","tel1":"677 55 30 00","tel2":"","email":"bernardbuo@yahoo.com","adresse":"PFI PLC","ville":"Autre"},{"num":15,"nom":"MBOUCK BERTRAND","inscription_num":"028 ECNP","inscription_date":"15/01/2025","bp":"BP: 5758 Dla","tel1":"694 19 91 94","tel2":"","email":"mbouckbertrand@yahoo.fr","adresse":"DANGOTE CEMENT","ville":"Douala"},{"num":16,"nom":"MEDJO Lucien","inscription_num":"009 ECNP","inscription_date":"06/04/2021","bp":"BP: 5277 Ydé","tel1":"699 85 60 85","tel2":"","email":"lucienmedjo@yahoo.fr","adresse":"Crédit Foncier du Cameroun","ville":"Yaoundé"},{"num":17,"nom":"MESODE AJEBE EJEDEPANG KOGE","inscription_num":"017 ECNP","inscription_date":"12/07/2023","bp":"","tel1":"677 18 11 80","tel2":"699 08 01 31","email":"kamesode@yahoo.com","adresse":"Tour ECA SA Boulevard de la Liberté, Akwa-Douala","ville":"Douala"},{"num":18,"nom":"MOBELE MOBELE Saviour","inscription_num":"012 ECNP","inscription_date":"12/04/2023","bp":"","tel1":"677 19 14 08","tel2":"695 86 29 29","email":"m.mobele@yahoo.com","adresse":"Institut Universitaire du Golfe de Guinée","ville":"Autre"},{"num":19,"nom":"NDIVE MOLUNGU Thomas","inscription_num":"003 ECNP","inscription_date":"03/02/2014","bp":"BP: 456 Lbé","tel1":"677 73 96 44","tel2":"","email":"molungundive@yahoo.co.uk","adresse":"PAD","ville":"Limbé"},{"num":20,"nom":"NGAMENI WEPANJUE Bertille","inscription_num":"008 ECNP","inscription_date":"11/01/2019","bp":"","tel1":"659 33 49 44","tel2":"","email":"bertillejel@yahoo.fr","adresse":"BANQUE MONDIALE","ville":"Autre"},{"num":21,"nom":"NGANTCHA TONKE EPSE NGASSA Pamela","inscription_num":"025 ECNP","inscription_date":"22/11/2023","bp":"BP : 676 Dla","tel1":"653 42 25 63","tel2":"","email":"tonkep@yahoo.co.uk","adresse":"AIRTEL","ville":"Douala"},{"num":22,"nom":"NSSIMEYO MBASSI Félix","inscription_num":"002 ECNP","inscription_date":"31/07/2013","bp":"BP: 13701 Ydé","tel1":"677 38 32 31","tel2":"","email":"mbalifelix@yahoo.fr","adresse":"MINEDU","ville":"Yaoundé"},{"num":23,"nom":"TAKUM MAZU Collins","inscription_num":"024 ECP","inscription_date":"22/11/2023","bp":"","tel1":"679 46 53 53","tel2":"","email":"mazu.afs@gmail.com","adresse":"BIAKA UNIVERSITY INSTITUTE","ville":"Autre"},{"num":24,"nom":"TASHA VENAYEN Francis","inscription_num":"006 ECNP","inscription_date":"15/04/2016","bp":"BP: 1128 Ydé","tel1":"677 42 48 00 242 056 98 59 67","tel2":"1(202) 213-4295","email":"venayen@gmail.com","adresse":"BANQUE MONDIALE","ville":"Yaoundé"},{"num":25,"nom":"TCHAMBA YAMADJEC Emmanuel Valery","inscription_num":"022 ECP","inscription_date":"11/10/2023","bp":"","tel1":"694 59 37 02","tel2":"","email":"emmaval.ty@gmail.com","adresse":"AGENCE DU REVENU DU CANADA","ville":"Autre"},{"num":26,"nom":"TCHASSEM Moïse","inscription_num":"007 ECNP","inscription_date":"15/04/2016","bp":"BP: 3738 Dla","tel1":"677 99 28 65","tel2":"","email":"moise.tchassem@etscotco.com","adresse":"COTCO","ville":"Douala"}],"stagiaires":[{"num":1,"nom":"BOUBAKARY ABASSY","inscription_num":"024 ECS","inscription_date":"29/01/2018","bp":"BP: 4971 Ydé","tel1":"699 05 12 35","tel2":"","email":"boubakaryabb@yahoo.fr","adresse":"Cabinet FIDACO","ville":"Yaoundé"},{"num":2,"nom":"ESONE ENONGEN","inscription_num":"025 ECS","inscription_date":"17/04/2018","bp":"","tel1":"677 94 11 66","tel2":"","email":"esone2004@yahoo.com","adresse":"Cabinet","ville":"Autre"},{"num":3,"nom":"FOGAING CHOUAGAIN Yvan","inscription_num":"041 ECS","inscription_date":"17/04/2024","bp":"BP: 3883 Dla","tel1":"698 60 29 23","tel2":"","email":"yvan.fogaing@moore-ca.com","adresse":"Moore Stephen CA","ville":"Douala"},{"num":4,"nom":"GWATHER Marie Thérèse","inscription_num":"031 ECS","inscription_date":"06/04/2021","bp":"","tel1":"655 27 59 94","tel2":"","email":"matvagwather@yahoo.fr","adresse":"Cabinet OND HAMGA","ville":"Autre"},{"num":5,"nom":"INANE Marie Carole","inscription_num":"022 ECS","inscription_date":"22/01/2015","bp":"BP: 12850 Dla S/C ONECCA","tel1":"697 10 20 70","tel2":"","email":"mcinane@yahoo.fr","adresse":"Cabinet KONO MANGA","ville":"Douala"},{"num":6,"nom":"IYAGANA HASSANA Aïcha","inscription_num":"028 ECS","inscription_date":"26/04/2020","bp":"BP: 435 Ydé","tel1":"697 73 04 09","tel2":"","email":"iyaganahassana@gmail.com","adresse":"FORVIS MAZARS CAMEROUN SA","ville":"Yaoundé"},{"num":7,"nom":"KENMEGNE TCHAMO Yves","inscription_num":"034 ECS","inscription_date":"06/04/2022","bp":"","tel1":"672 54 39 98","tel2":"+33 769 25 62 10","email":"expert_tchamo@yahoo.fr","adresse":"Cabinet","ville":"Autre"},{"num":8,"nom":"KOUGMOU Basile Emmanuel","inscription_num":"035 ECS","inscription_date":"19/10/2022","bp":"BP: 12783 Dla","tel1":"699 61 67 07","tel2":"","email":"kougmoubasile@yahoo.fr","adresse":"Cabinet MOTH Samuel","ville":"Douala"},{"num":9,"nom":"MOLOM WELAPANJAM Wynnie","inscription_num":"039 ECS","inscription_date":"12/07/2023","bp":"","tel1":"699 00 03 38","tel2":"","email":"molomalyssa@gmail.com","adresse":"Cabinet NJOMNGANG Jean Calvin","ville":"Autre"},{"num":10,"nom":"NANA Yolande Valerie épse MMANDOA","inscription_num":"038 ECS","inscription_date":"12/04/2023","bp":"BP: 3791 Dla","tel1":"690 47 00 30","tel2":"","email":"nanayolande@yahoo.fr","adresse":"Cabinet Lucien RIQUIER","ville":"Douala"},{"num":11,"nom":"NENGUEM NENKAM Macdonald","inscription_num":"037 ECS","inscription_date":"12/04/2023","bp":"","tel1":"650 32 15 91","tel2":"","email":"nenguemmcdonald@gmail.com","adresse":"Cabinet NGAN Jean","ville":"Autre"},{"num":12,"nom":"NGUEKENG ATONFACK BIENVENU","inscription_num":"042 ECS","inscription_date":"15/01/2025","bp":"BP: 12134 Dla","tel1":"696 37 41 31","tel2":"","email":"bienvenupie@yahoo.fr","adresse":"Cabinet LIBONG RENE","ville":"Douala"},{"num":13,"nom":"NONO MOMO Alice","inscription_num":"032 ECS","inscription_date":"27/10/2021","bp":"BP: 12525 Ydé","tel1":"677 14 27 62","tel2":"","email":"alice_nono@yahoo.com","adresse":"Cabinet SOHAING TAYOU André","ville":"Yaoundé"},{"num":14,"nom":"ONGOLO NDONGO Jean Paul","inscription_num":"021 ECS","inscription_date":"22/03/2014","bp":"","tel1":"677 12 07 08","tel2":"","email":"johnpaulongolo@yahoo.co.uk","adresse":"Cabinet ABEGE","ville":"Autre"},{"num":15,"nom":"SIELINOU MEFOKENG Christelle Olivia","inscription_num":"029 ECS","inscription_date":"25/11/2020","bp":"BP: 300 Dla","tel1":"682 93 43 79","tel2":"690 68 94 17","email":"sielinou.christelle@yahoo.fr","adresse":"Cabinet TCHAMGOUE Saha","ville":"Douala"},{"num":16,"nom":"SOUME KOUAKA Jules","inscription_num":"033 ECS","inscription_date":"27/10/2021","bp":"BP: 4974 Ydé","tel1":"691 32 75 57","tel2":"","email":"soumejules@yahoo.fr","adresse":"Cabinet Lucas NGUIMBOUS","ville":"Yaoundé"},{"num":17,"nom":"TCHATCHEU Alain Brice","inscription_num":"040 ECS","inscription_date":"17/04/2024","bp":"BP : 1560 Dla","tel1":"676 61 55 27","tel2":"","email":"alainbrice92@yahoo.com","adresse":"Cabinet","ville":"Douala"}]}</script>
+
+<script>
+(function() {
+'use strict';
+
+// ===== DATA =====
+const RAW = JSON.parse(document.getElementById('oneccaData').textContent);
+
+const SECTIONS = [
+  { key: 'liberaux', label: 'Section I — Experts-Comptables Libéraux', short: 'Libéraux' },
+  { key: 'societes', label: 'Section II — Sociétés d\'Expertise Comptable', short: 'Sociétés' },
+  { key: 'salaries', label: 'Section III — Experts-Comptables Salariés', short: 'Salariés' },
+  { key: 'stagiaires', label: 'Section IV — Experts-Comptables Stagiaires', short: 'Stagiaires' }
+];
+
+const ITEMS_PER_PAGE = 24;
+let currentSection = 'liberaux';
+let searchQuery = '';
+let cityFilter = '';
+let alphaFilter = '';
+let currentPage = 1;
+
+// ===== DARK MODE =====
+const toggle = document.querySelector('[data-theme-toggle]');
+const html = document.documentElement;
+let theme = matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light';
+html.setAttribute('data-theme', theme);
+updateToggleIcon();
+
+toggle.addEventListener('click', () => {
+  theme = theme === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', theme);
+  updateToggleIcon();
+  renderCharts();
+});
+
+function updateToggleIcon() {
+  toggle.innerHTML = theme === 'dark'
+    ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+    : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  toggle.setAttribute('aria-label', theme === 'dark' ? 'Mode clair' : 'Mode sombre');
+}
+
+// ===== STATS TOGGLE =====
+const statsToggle = document.getElementById('statsToggle');
+const statsBody = document.getElementById('statsBody');
+statsToggle.addEventListener('click', () => {
+  statsToggle.classList.toggle('open');
+  statsBody.classList.toggle('open');
+});
+
+// ===== RENDER STATS =====
+function renderStats() {
+  const total = SECTIONS.reduce((s, sec) => s + RAW[sec.key].length, 0);
+  const allEntries = SECTIONS.flatMap(sec => RAW[sec.key]);
+  const cityMap = {};
+  allEntries.forEach(e => {
+    const v = e.ville || 'Autre';
+    cityMap[v] = (cityMap[v] || 0) + 1;
+  });
+
+  const statsGrid = document.getElementById('statsGrid');
+  let html = `<div class="stat-card accent"><div class="stat-number">${total}</div><div class="stat-label">Total membres</div></div>`;
+  SECTIONS.forEach(sec => {
+    html += `<div class="stat-card"><div class="stat-number">${RAW[sec.key].length}</div><div class="stat-label">${sec.short}</div></div>`;
+  });
+  statsGrid.innerHTML = html;
+}
+
+// ===== RENDER CHARTS =====
+let chartSection = null, chartCity = null;
+function renderCharts() {
+  const isDark = theme === 'dark';
+  const textColor = isDark ? '#94A3B8' : '#64748B';
+  const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+
+  // Section chart
+  const sectionData = SECTIONS.map(s => RAW[s.key].length);
+  const sectionLabels = SECTIONS.map(s => s.short);
+  const sectionColors = ['#1B4332', '#2D6A4F', '#40916C', '#52B788'];
+
+  if (chartSection) chartSection.destroy();
+  chartSection = new Chart(document.getElementById('chartSection'), {
+    type: 'doughnut',
+    data: {
+      labels: sectionLabels,
+      datasets: [{ data: sectionData, backgroundColor: sectionColors, borderWidth: 0 }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: {
+        legend: { position: 'bottom', labels: { color: textColor, font: { family: 'Inter', size: 11 }, padding: 12, usePointStyle: true, pointStyleWidth: 8 } }
+      }
+    }
+  });
+
+  // City chart
+  const allEntries = SECTIONS.flatMap(sec => RAW[sec.key]);
+  const cityMap = {};
+  allEntries.forEach(e => { const v = e.ville || 'Autre'; cityMap[v] = (cityMap[v] || 0) + 1; });
+  const sorted = Object.entries(cityMap).sort((a, b) => b[1] - a[1]);
+  const cityLabels = sorted.map(c => c[0]);
+  const cityData = sorted.map(c => c[1]);
+  const barColors = cityLabels.map((_, i) => i === 0 ? '#C9A227' : isDark ? '#2D6A4F' : '#1B4332');
+
+  if (chartCity) chartCity.destroy();
+  chartCity = new Chart(document.getElementById('chartCity'), {
+    type: 'bar',
+    data: {
+      labels: cityLabels,
+      datasets: [{ data: cityData, backgroundColor: barColors, borderRadius: 4, barPercentage: 0.65 }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      indexAxis: 'y',
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: gridColor }, ticks: { color: textColor, font: { family: 'Inter', size: 11 } } },
+        y: { grid: { display: false }, ticks: { color: textColor, font: { family: 'Inter', size: 11 } } }
+      }
+    }
+  });
+}
+
+// ===== RENDER TABS =====
+function renderTabs() {
+  const tabs = document.getElementById('tabs');
+  tabs.innerHTML = SECTIONS.map(sec =>
+    `<button class="tab-btn ${sec.key === currentSection ? 'active' : ''}" data-section="${sec.key}">
+      ${sec.short} <span class="tab-badge">${RAW[sec.key].length}</span>
+    </button>`
+  ).join('');
+
+  tabs.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentSection = btn.dataset.section;
+      currentPage = 1;
+      renderTabs();
+      updateAlphaBar();
+      renderCards();
+    });
+  });
+}
+
+// ===== ALPHABET BAR =====
+function updateAlphaBar() {
+  const data = getFilteredData(true); // without alpha filter
+  const letters = new Set(data.map(e => (e.nom || '').charAt(0).toUpperCase()).filter(l => /[A-Z]/.test(l)));
+  const bar = document.getElementById('alphaBar');
+  let btns = `<button class="alpha-btn ${alphaFilter === '' ? 'active' : ''}" data-letter="">Tous</button>`;
+  for (let i = 65; i <= 90; i++) {
+    const l = String.fromCharCode(i);
+    const has = letters.has(l);
+    btns += `<button class="alpha-btn ${alphaFilter === l ? 'active' : ''} ${has ? '' : 'disabled'}" data-letter="${l}">${l}</button>`;
+  }
+  bar.innerHTML = btns;
+  bar.querySelectorAll('.alpha-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      alphaFilter = btn.dataset.letter;
+      currentPage = 1;
+      updateAlphaBar();
+      renderCards();
+    });
+  });
+}
+
+// ===== FILTER DATA =====
+function getFilteredData(skipAlpha) {
+  let data = RAW[currentSection] || [];
+  if (searchQuery) {
+    const q = searchQuery.toLowerCase();
+    data = data.filter(e =>
+      (e.nom || '').toLowerCase().includes(q) ||
+      (e.email || '').toLowerCase().includes(q) ||
+      (e.tel1 || '').includes(q) ||
+      (e.tel2 || '').includes(q) ||
+      (e.adresse || '').toLowerCase().includes(q) ||
+      (e.bp || '').toLowerCase().includes(q)
+    );
+  }
+  if (cityFilter) {
+    if (cityFilter === 'Autre') {
+      const known = ['Douala', 'Yaoundé', 'Buéa', 'Limbé', 'Bamenda', 'Bafoussam', 'Maroua', 'Bangangté'];
+      data = data.filter(e => !known.includes(e.ville));
+    } else {
+      data = data.filter(e => e.ville === cityFilter);
+    }
+  }
+  if (!skipAlpha && alphaFilter) {
+    data = data.filter(e => (e.nom || '').charAt(0).toUpperCase() === alphaFilter);
+  }
+  return data;
+}
+
+// ===== RENDER CARDS =====
+function renderCards() {
+  const data = getFilteredData(false);
+  const total = data.length;
+  const totalPages = Math.max(1, Math.ceil(total / ITEMS_PER_PAGE));
+  if (currentPage > totalPages) currentPage = totalPages;
+  const start = (currentPage - 1) * ITEMS_PER_PAGE;
+  const page = data.slice(start, start + ITEMS_PER_PAGE);
+
+  // Results count
+  const secLabel = SECTIONS.find(s => s.key === currentSection).short;
+  document.getElementById('resultsCount').innerHTML = total === 0
+    ? 'Aucun résultat'
+    : `<strong>${total}</strong> membre${total > 1 ? 's' : ''} — ${secLabel}`;
+
+  // Cards
+  const grid = document.getElementById('cardGrid');
+  if (total === 0) {
+    grid.innerHTML = `
+      <div class="empty-state" style="grid-column:1/-1">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/><path d="M8 11h6"/></svg>
+        <h3>Aucun résultat trouvé</h3>
+        <p>Essayez de modifier vos critères de recherche</p>
+      </div>`;
+    document.getElementById('pagination').innerHTML = '';
+    return;
+  }
+
+  grid.innerHTML = page.map((e, i) => {
+    const phones = [];
+    if (e.tel1) phones.push(e.tel1);
+    if (e.tel2) phones.push(e.tel2);
+    const phoneLinks = phones.map(p => {
+      const clean = p.replace(/\s/g, '');
+      const formatted = p.trim();
+      return `<a href="tel:+237${clean}">${formatted}</a>`;
+    }).join(' / ');
+
+    const emailHtml = e.email
+      ? `<div class="card-row">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>
+          <a href="mailto:${e.email}">${e.email}</a>
+        </div>`
+      : '';
+
+    return `<div class="card" style="animation-delay:${i * 0.03}s">
+      <div class="card-num">#${e.num || (start + i + 1)}</div>
+      <div class="card-name">${escapeHtml(e.nom)}</div>
+      <div class="card-inscription">
+        <span class="badge-insc">${escapeHtml(e.inscription_num || '')}</span>
+        ${e.inscription_date ? `<span>Inscrit le ${e.inscription_date}</span>` : ''}
+      </div>
+      <div class="card-details">
+        ${phones.length ? `<div class="card-row">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span>${phoneLinks}</span>
+        </div>` : ''}
+        ${emailHtml}
+        ${e.adresse || e.bp ? `<div class="card-row">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>${escapeHtml([e.bp, e.adresse].filter(Boolean).join(' — '))}</span>
+        </div>` : ''}
+      </div>
+      ${e.ville ? `<div class="city-tag">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        ${escapeHtml(e.ville)}
+      </div>` : ''}
+    </div>`;
+  }).join('');
+
+  renderPagination(totalPages);
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ===== PAGINATION =====
+function renderPagination(totalPages) {
+  if (totalPages <= 1) { document.getElementById('pagination').innerHTML = ''; return; }
+  const pag = document.getElementById('pagination');
+  let html = `<button class="page-btn" ${currentPage === 1 ? 'disabled' : ''} data-page="${currentPage - 1}">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+  </button>`;
+
+  const pages = getPageNumbers(currentPage, totalPages);
+  pages.forEach(p => {
+    if (p === '...') {
+      html += '<span class="page-ellipsis">…</span>';
+    } else {
+      html += `<button class="page-btn ${p === currentPage ? 'active' : ''}" data-page="${p}">${p}</button>`;
+    }
+  });
+
+  html += `<button class="page-btn" ${currentPage === totalPages ? 'disabled' : ''} data-page="${currentPage + 1}">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+  </button>`;
+
+  pag.innerHTML = html;
+  pag.querySelectorAll('.page-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = parseInt(btn.dataset.page);
+      if (!isNaN(p)) {
+        currentPage = p;
+        renderCards();
+        document.querySelector('.results-bar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+}
+
+function getPageNumbers(cur, total) {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const pages = [];
+  pages.push(1);
+  if (cur > 3) pages.push('...');
+  for (let i = Math.max(2, cur - 1); i <= Math.min(total - 1, cur + 1); i++) pages.push(i);
+  if (cur < total - 2) pages.push('...');
+  pages.push(total);
+  return pages;
+}
+
+// ===== EVENT LISTENERS =====
+let searchTimeout;
+document.getElementById('searchInput').addEventListener('input', (e) => {
+  clearTimeout(searchTimeout);
+  searchTimeout = setTimeout(() => {
+    searchQuery = e.target.value.trim();
+    currentPage = 1;
+    updateAlphaBar();
+    renderCards();
+  }, 200);
+});
+
+document.getElementById('cityFilter').addEventListener('change', (e) => {
+  cityFilter = e.target.value;
+  currentPage = 1;
+  updateAlphaBar();
+  renderCards();
+});
+
+// Back to top
+const backBtn = document.getElementById('backToTop');
+window.addEventListener('scroll', () => {
+  backBtn.classList.toggle('visible', window.scrollY > 400);
+});
+backBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+// ===== INIT =====
+renderStats();
+renderCharts();
+renderTabs();
+updateAlphaBar();
+renderCards();
+
+})();
+</script>
+<script data-pplx-inline-edit>
+(function(){
+  if(window===window.top)return;
+  function inlineAll(orig,clone){
+    if(orig.nodeType!==1)return;
+    try{
+      var cs=getComputedStyle(orig);
+      var t='';
+      for(var i=0;i<cs.length;i++){t+=cs[i]+':'+cs.getPropertyValue(cs[i])+';';}
+      clone.style.cssText=t;
+    }catch(e){}
+    var oc=orig.children,cc=clone.children;
+    for(var j=0;j<oc.length&&j<cc.length;j++){inlineAll(oc[j],cc[j]);}
+  }
+  function stripExternal(clone){
+    var imgs=clone.querySelectorAll('img');
+    for(var i=0;i<imgs.length;i++){
+      var s=imgs[i].getAttribute('src');
+      if(s&&!s.startsWith('data:'))imgs[i].removeAttribute('src');
+    }
+    var all=clone.querySelectorAll('*');
+    for(var i=0;i<all.length;i++){
+      var st=all[i].style.cssText;
+      if(st&&st.indexOf('url(')>=0){
+        all[i].style.cssText=st.replace(/url\(["']?(?!data:)[^)"']*["']?\)/gi,'none');
+      }
+    }
+  }
+  window.addEventListener('message',function(e){
+    if(!e.data||e.data.type!=='INLINE_EDIT_CAPTURE_REQUEST')return;
+    var scrollX=window.scrollX||window.pageXOffset||0;
+    var scrollY=window.scrollY||window.pageYOffset||0;
+    var w=window.innerWidth,h=window.innerHeight;
+    try{
+      var clone=document.documentElement.cloneNode(true);
+      var rm=clone.querySelectorAll('script,link[rel="stylesheet"],style');
+      for(var i=0;i<rm.length;i++){rm[i].remove();}
+      inlineAll(document.documentElement,clone);
+      stripExternal(clone);
+      var html=new XMLSerializer().serializeToString(clone);
+      var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'">'
+        +'<foreignObject width="100%" height="100%">'
+        +'<div xmlns="http://www.w3.org/1999/xhtml" style="width:'+w+'px;height:'+h+'px;overflow:hidden">'
+        +'<div style="transform:translate(-'+scrollX+'px,-'+scrollY+'px);transform-origin:top left">'
+        +html+'</div></div></foreignObject></svg>';
+      var svgUrl='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+      var img=new Image();
+      img.onload=function(){
+        var c=document.createElement('canvas');c.width=w;c.height=h;
+        c.getContext('2d').drawImage(img,0,0);
+        window.parent.postMessage({type:'INLINE_EDIT_SCREENSHOT_RESULT',dataUrl:c.toDataURL('image/png'),scrollX:scrollX,scrollY:scrollY},'*');
+      };
+      img.onerror=function(){
+        window.parent.postMessage({type:'INLINE_EDIT_SCREENSHOT_RESULT',dataUrl:null,scrollX:scrollX,scrollY:scrollY},'*');
+      };
+      img.src=svgUrl;
+    }catch(err){
+      window.parent.postMessage({type:'INLINE_EDIT_SCREENSHOT_RESULT',dataUrl:null,scrollX:scrollX,scrollY:scrollY},'*');
+    }
+  });
+})();
+</script></body>
+</html>
